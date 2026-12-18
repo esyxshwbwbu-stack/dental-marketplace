@@ -3,8 +3,8 @@
    ========================================================== */
 
 // ===== إعدادات Supabase: عدّل هذين السطرين فقط =====
-const SUPABASE_URL = 'https://pqbdhdrzctpcdahzsypu.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxYmRoZHJ6Y3RwY2RhaHpzeXB1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjg3ODksImV4cCI6MjExMjkwNDc4OX0.22NsOxY15-3bcIFCM7ta6egZ1CW6BFjF98ZkHCGk4WM';
+const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
 // ====================================================
 
 const BUCKET = 'listing-images';
@@ -17,6 +17,7 @@ const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'مستلزم�
 const LISTING_TYPES = ['بيع', 'إعارة', 'مجاني', 'مطلوب'];
 const CONDITIONS = ['جديد', 'مستعمل - ممتاز', 'مستعمل - جيد'];
 const YEARS = ['سنة أولى', 'سنة ثانية', 'سنة ثالثة', 'سنة رابعة', 'سنة خامسة', 'الكل'];
+const STATUSES = ['متاح', 'محجوز', 'تم البيع'];
 // لا نطلب delete_code أبداً من المتصفح
 const PUBLIC_COLUMNS =
   'id,title,description,category,listing_type,condition,price,academic_year,whatsapp_number,image_url,status,created_at';
@@ -66,6 +67,20 @@ function priceText(it) {
   }
 }
 
+// تاريخ نسبي بالعربية: "الآن" و"منذ 5 دقائق" ... وبعد أسبوع يظهر التاريخ المختصر
+function timeAgo(iso) {
+  const sec = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (sec < 60) return 'الآن';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return min === 1 ? 'منذ دقيقة' : min === 2 ? 'منذ دقيقتين' : `منذ ${min} دقائق`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return hr === 1 ? 'منذ ساعة' : hr === 2 ? 'منذ ساعتين' : `منذ ${hr} ساعات`;
+  const days = Math.floor(hr / 24);
+  if (days === 1) return 'أمس';
+  if (days < 7) return days === 2 ? 'منذ يومين' : `منذ ${days} أيام`;
+  return new Date(iso).toLocaleDateString('ar', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 // تحويل 05XXXXXXXX إلى 9725XXXXXXXX، و 00 إلى +
 function toWaNumber(raw) {
   const d = String(raw).replace(/\D/g, '');
@@ -107,17 +122,25 @@ function cardHTML(it) {
     ? `<img src="${esc(it.image_url)}" alt="${esc(it.title)}" loading="lazy" />`
     : '<div class="ph" aria-hidden="true">📘</div>';
   const sold = it.status === 'تم البيع' ? '<div class="sold">تم البيع</div>' : '';
+  const reserved = it.status === 'محجوز' ? '<span class="status" data-status="محجوز">محجوز</span>' : '';
   return `
     <article class="card" data-id="${esc(it.id)}" tabindex="0">
-      <div class="thumb">${img}${sold}</div>
+      <div class="thumb">
+        ${img}${sold}
+        <button class="mini-share" data-share="${esc(it.id)}" aria-label="مشاركة الإعلان" title="مشاركة">🔗</button>
+      </div>
       <div class="body">
         <div class="badges">
           <span class="badge" data-type="${esc(it.listing_type)}">${esc(it.listing_type)}</span>
           ${it.academic_year ? `<span class="badge soft">${esc(it.academic_year)}</span>` : ''}
+          ${reserved}
         </div>
         <h3 class="title">${esc(it.title)}</h3>
         <div class="price">${esc(priceText(it))}</div>
-        <div class="cond">${esc(it.condition)}</div>
+        <div class="meta-row">
+          <span class="cond">${esc(it.condition)}</span>
+          <time class="ago">${esc(timeAgo(it.created_at))}</time>
+        </div>
       </div>
     </article>`;
 }
@@ -175,15 +198,45 @@ function reload() {
   loadPage();
 }
 
-/* ---------- تفاصيل الإعلان ---------- */
-function markSoldLabel() {
-  $('#toggleSoldBtn').textContent =
-    state.current.status === 'تم البيع' ? 'إعادة الإعلان للبيع' : 'وضع علامة "تم البيع"';
+/* ---------- المشاركة ---------- */
+function listingUrl(id) {
+  return `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`;
 }
 
-function openDetail(id) {
-  const it = state.items.find((x) => x.id === id);
-  if (!it) return;
+function shareMessage(it) {
+  return `🎓 ${it.title}\nالسعر: ${priceText(it)}\n${listingUrl(it.id)}`;
+}
+
+async function shareListing(it) {
+  const url = listingUrl(it.id);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: it.title, text: `${it.title} - ${priceText(it)}`, url });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // المستخدم ألغى المشاركة
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareMessage(it));
+    toast('تم نسخ رابط الإعلان ✅');
+  } catch {
+    window.prompt('انسخ الرابط:', url);
+  }
+}
+
+/* ---------- تفاصيل الإعلان ---------- */
+function statusBadgeHTML(status) {
+  return `<span id="detailStatus" class="status" data-status="${esc(status)}">${esc(status)}</span>`;
+}
+
+function renderStatusButtons() {
+  document.querySelectorAll('#statusSeg [data-status]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.status === state.current.status));
+  });
+}
+
+function openDetail(it) {
   state.current = it;
   state.ownerCode = null;
 
@@ -195,13 +248,14 @@ function openDetail(id) {
       <span class="badge" data-type="${esc(it.listing_type)}">${esc(it.listing_type)}</span>
       <span class="badge soft">${esc(it.category)}</span>
       ${it.academic_year ? `<span class="badge soft">${esc(it.academic_year)}</span>` : ''}
+      ${statusBadgeHTML(it.status)}
     </div>
     <h3>${esc(it.title)}</h3>
     <p class="price big">${esc(priceText(it))}</p>
     <dl class="facts">
       <div><dt>الحالة</dt><dd>${esc(it.condition)}</dd></div>
       <div><dt>التصنيف</dt><dd>${esc(it.category)}</dd></div>
-      <div><dt>نُشر في</dt><dd>${new Date(it.created_at).toLocaleDateString('ar')}</dd></div>
+      <div><dt>نُشر</dt><dd>${esc(timeAgo(it.created_at))}</dd></div>
     </dl>
     ${it.description ? `<p class="desc">${esc(it.description).replace(/\n/g, '<br>')}</p>` : ''}
   `;
@@ -211,6 +265,8 @@ function openDetail(id) {
   wa.href = `https://wa.me/${toWaNumber(it.whatsapp_number)}?text=${encodeURIComponent(msg)}`;
   wa.hidden = it.status === 'تم البيع';
 
+  $('#waShareBtn').href = `https://wa.me/?text=${encodeURIComponent(shareMessage(it))}`;
+
   $('#ownerCode').value = '';
   $('#ownerLogin').hidden = false;
   $('#ownerActions').hidden = true;
@@ -219,12 +275,26 @@ function openDetail(id) {
   openModal('detailModal');
 }
 
+// فتح إعلان مباشرة من رابط يحتوي ?id=...
+async function openFromUrl() {
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id) return;
+
+  let it = state.items.find((x) => x.id === id);
+  if (!it) {
+    const { data, error } = await sb.from('listings').select(PUBLIC_COLUMNS).eq('id', id).maybeSingle();
+    if (error || !data) return toast('الإعلان غير موجود أو تم حذفه');
+    it = data;
+  }
+  openDetail(it);
+}
+
 /* ---------- إجراءات صاحب الإعلان ---------- */
 async function verifyOwner() {
   const code = $('#ownerCode').value.trim();
   if (code.length < 4) return toast('أدخل كود الإعلان (4 أحرف على الأقل)');
 
-  // استدعاء بيانات فارغة: يتحقق من الكود فقط دون تغيير أي شيء
+  // استدعاء ببيانات فارغة: يتحقق من الكود فقط دون تغيير أي شيء
   const { data: ok, error } = await sb.rpc('update_listing', {
     p_id: state.current.id,
     p_code: code,
@@ -236,7 +306,7 @@ async function verifyOwner() {
   state.ownerCode = code;
   $('#ownerLogin').hidden = true;
   $('#ownerActions').hidden = false;
-  markSoldLabel();
+  renderStatusButtons();
   toast('تم التحقق ✅');
 }
 
@@ -253,15 +323,20 @@ async function ownerUpdate(data) {
   return true;
 }
 
-async function toggleSold() {
-  const newStatus = state.current.status === 'تم البيع' ? 'متاح' : 'تم البيع';
+async function setStatus(newStatus) {
+  if (state.current.status === newStatus) return;
   if (!(await ownerUpdate({ status: newStatus }))) return;
 
   state.current.status = newStatus; // الكائن نفسه موجود في state.items
+  const badge = $('#detailStatus');
+  if (badge) {
+    badge.textContent = newStatus;
+    badge.dataset.status = newStatus;
+  }
   $('#waBtn').hidden = newStatus === 'تم البيع';
-  markSoldLabel();
+  renderStatusButtons();
   renderGrid();
-  toast(newStatus === 'تم البيع' ? 'تم وضع علامة "تم البيع"' : 'تمت إعادة الإعلان للبيع');
+  toast(`تم تغيير الحالة إلى: ${newStatus}`);
 }
 
 async function deleteListing() {
@@ -444,15 +519,26 @@ function init() {
     }, 350);
   });
 
-  // البطاقات
+  // البطاقات وزر المشاركة الصغير
   $('#grid').addEventListener('click', (e) => {
+    const shareBtn = e.target.closest('[data-share]');
+    if (shareBtn) {
+      e.stopPropagation();
+      const it = state.items.find((x) => x.id === shareBtn.dataset.share);
+      if (it) shareListing(it);
+      return;
+    }
     const card = e.target.closest('.card');
-    if (card) openDetail(card.dataset.id);
+    if (!card) return;
+    const it = state.items.find((x) => x.id === card.dataset.id);
+    if (it) openDetail(it);
   });
   $('#grid').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     const card = e.target.closest('.card');
-    if (card) openDetail(card.dataset.id);
+    if (!card) return;
+    const it = state.items.find((x) => x.id === card.dataset.id);
+    if (it) openDetail(it);
   });
   $('#loadMore').addEventListener('click', () => loadPage());
 
@@ -469,9 +555,15 @@ function init() {
     }
   });
 
+  // مشاركة الإعلان من نافذة التفاصيل
+  $('#shareBtn').addEventListener('click', () => state.current && shareListing(state.current));
+
   // أزرار صاحب الإعلان
   $('#ownerVerify').addEventListener('click', verifyOwner);
-  $('#toggleSoldBtn').addEventListener('click', toggleSold);
+  $('#statusSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-status]');
+    if (b) setStatus(b.dataset.status);
+  });
   $('#editBtn').addEventListener('click', () => openForm(state.current));
   $('#deleteBtn').addEventListener('click', deleteListing);
 
@@ -507,7 +599,8 @@ function init() {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
-  loadPage();
+  // تحميل الصفحة الأولى، ثم فتح الإعلان المذكور في الرابط إن وُجد
+  loadPage().then(openFromUrl);
 }
 
 init();

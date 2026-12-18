@@ -250,6 +250,23 @@ button {
   font-size: 18px;
 }
 
+/* زر المشاركة الصغير على البطاقة */
+.mini-share {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.93);
+  box-shadow: var(--shadow);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+}
+
 .body {
   padding: 10px 12px 12px;
   display: flex;
@@ -273,9 +290,22 @@ button {
   font-size: 17px;
 }
 
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .cond {
   font-size: 13px;
   color: var(--muted);
+}
+
+.ago {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .badges {
@@ -316,6 +346,27 @@ button {
 .badge.soft {
   background: #f2f4f7;
   color: var(--muted);
+}
+
+/* شارات الحالة */
+.status {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e7f8ef;
+  color: #067647;
+}
+
+.status[data-status="محجوز"] {
+  background: #fef0c7;
+  color: #b54708;
+  border: 1px solid #fdb022;
+}
+
+.status[data-status="تم البيع"] {
+  background: #f2f4f7;
+  color: #475467;
 }
 
 /* ---------- زر الإضافة العائم ---------- */
@@ -433,6 +484,10 @@ button {
   margin: 10px 0 6px;
 }
 
+#detailBody .badges {
+  align-items: center;
+}
+
 .big {
   font-size: 22px;
   margin: 4px 0;
@@ -469,6 +524,18 @@ button {
   color: #344054;
 }
 
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.share-row > * {
+  text-align: center;
+  text-decoration: none;
+}
+
 .btn-wa {
   display: block;
   text-align: center;
@@ -478,7 +545,17 @@ button {
   text-decoration: none;
   padding: 13px;
   border-radius: 14px;
-  margin: 14px 0;
+  margin: 10px 0 14px;
+}
+
+.btn-wa-soft {
+  display: block;
+  background: #e7f8ef;
+  color: #067647;
+  font-weight: 700;
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 1px solid #abefc6;
 }
 
 .owner {
@@ -496,6 +573,39 @@ button {
   display: grid;
   gap: 8px;
   margin-top: 10px;
+}
+
+.owner-label {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* أزرار اختيار الحالة */
+.status-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.status-seg button {
+  border: 0;
+  background: transparent;
+  padding: 9px 4px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.status-seg button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: var(--shadow);
 }
 
 #ownerCode {

@@ -63,6 +63,11 @@
 
       <div id="detailBody"></div>
 
+      <div class="share-row">
+        <button id="shareBtn" class="btn-ghost">🔗 مشاركة الإعلان</button>
+        <a id="waShareBtn" class="btn-wa-soft" target="_blank" rel="noopener">📲 مشاركة عبر واتساب</a>
+      </div>
+
       <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a>
 
       <details id="ownerPanel" class="owner">
@@ -72,8 +77,13 @@
           <button id="ownerVerify" class="btn-ghost block">تحقق من الكود</button>
         </div>
         <div id="ownerActions" class="owner-box" hidden>
+          <p class="owner-label">حالة الإعلان</p>
+          <div id="statusSeg" class="status-seg" role="group" aria-label="حالة الإعلان">
+            <button type="button" data-status="متاح">متاح</button>
+            <button type="button" data-status="محجوز">محجوز</button>
+            <button type="button" data-status="تم البيع">تم البيع</button>
+          </div>
           <button id="editBtn" class="btn-ghost block">✏️ تعديل الإعلان</button>
-          <button id="toggleSoldBtn" class="btn-ghost block">وضع علامة "تم البيع"</button>
           <button id="deleteBtn" class="btn-danger block">🗑️ حذف الإعلان</button>
         </div>
       </details>
