@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="description" content="سوق طلابي لبيع وإعارة وتبادل أدوات ومستلزمات الدراسة الجامعية" />
+  <title>سوق الطلاب | أدوات ومستلزمات الدراسة</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1 class="brand"><span aria-hidden="true">🎓</span> سوق الطلاب</h1>
+      <button id="installBtn" class="btn-sm" hidden>تثبيت التطبيق</button>
+    </div>
+    <input id="search" class="search" type="search" placeholder="ابحث عن كتاب، أداة، ملزمة…" autocomplete="off" />
+  </header>
+
+  <nav id="categoryChips" class="chips" aria-label="التصنيفات"></nav>
+
+  <section class="filters" aria-label="تصفية النتائج">
+    <select id="typeFilter" aria-label="نوع الإعلان"></select>
+    <select id="yearFilter" aria-label="السنة الدراسية"></select>
+    <select id="sortSelect" aria-label="الترتيب">
+      <option value="newest">الأحدث</option>
+      <option value="price_asc">السعر: الأقل</option>
+      <option value="price_desc">السعر: الأعلى</option>
+    </select>
+  </section>
+
+  <main class="container">
+    <p id="resultsInfo" class="muted"></p>
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <p id="loader" class="muted center" hidden>جاري التحميل…</p>
+    <div id="emptyState" class="empty" hidden>
+      <div class="empty-icon" aria-hidden="true">🔍</div>
+      <p>لا توجد إعلانات مطابقة حالياً.</p>
+      <p class="muted">كن أول من ينشر إعلاناً!</p>
+    </div>
+    <div class="center">
+      <button id="loadMore" class="btn-ghost" hidden>عرض المزيد</button>
+    </div>
+  </main>
+
+  <button id="fab" class="fab" aria-label="أضف إعلاناً جديداً">+ أعلن</button>
+
+  <!-- نافذة تفاصيل الإعلان -->
+  <div id="detailModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailHeading">
+      <div class="sheet-head">
+        <h2 id="detailHeading">تفاصيل الإعلان</h2>
+        <button class="icon-btn" data-close="detailModal" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div id="detailBody"></div>
+
+      <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a>
+
+      <details id="ownerPanel" class="owner">
+        <summary>أنا صاحب هذا الإعلان</summary>
+        <div id="ownerLogin" class="owner-box">
+          <input id="ownerCode" type="text" placeholder="أدخل كود الإعلان" autocomplete="off" />
+          <button id="ownerVerify" class="btn-ghost block">تحقق من الكود</button>
+        </div>
+        <div id="ownerActions" class="owner-box" hidden>
+          <button id="editBtn" class="btn-ghost block">✏️ تعديل الإعلان</button>
+          <button id="toggleSoldBtn" class="btn-ghost block">وضع علامة "تم البيع"</button>
+          <button id="deleteBtn" class="btn-danger block">🗑️ حذف الإعلان</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- نافذة نشر / تعديل الإعلان -->
+  <div id="formModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <div class="sheet-head">
+        <h2 id="formTitle">إعلان جديد</h2>
+        <button class="icon-btn" data-close="formModal" aria-label="إغلاق">✕</button>
+      </div>
+
+      <form id="listingForm" novalidate>
+        <label class="field">
+          <span>عنوان الإعلان *</span>
+          <input name="title" maxlength="100" placeholder="مثال: مجهر ضوئي للمعمل" />
+        </label>
+
+        <label class="field">
+          <span>الوصف</span>
+          <textarea name="description" rows="3" maxlength="600" placeholder="الحالة، الملحقات، أي تفاصيل مهمة"></textarea>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>التصنيف *</span>
+            <select name="category"></select>
+          </label>
+          <label class="field">
+            <span>نوع الإعلان *</span>
+            <select name="listing_type"></select>
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>الحالة *</span>
+            <select name="condition"></select>
+          </label>
+          <label class="field">
+            <span>السنة الدراسية</span>
+            <select name="academic_year"></select>
+          </label>
+        </div>
+
+        <label class="field" id="priceField">
+          <span>السعر (₪)</span>
+          <input name="price" type="number" min="0" step="0.5" inputmode="decimal" />
+        </label>
+
+        <label class="field">
+          <span>رقم الواتساب *</span>
+          <input name="whatsapp_number" type="tel" inputmode="tel" placeholder="05XXXXXXXX" />
+        </label>
+
+        <label class="field">
+          <span>صورة الأداة (اختياري)</span>
+          <input id="imgInput" type="file" accept="image/*" />
+        </label>
+        <img id="imgPreview" class="preview" alt="معاينة الصورة" hidden />
+
+        <label class="field" id="codeField">
+          <span>كود الحذف والتعديل * (4 أحرف على الأقل)</span>
+          <input name="delete_code" type="text" autocomplete="off" maxlength="20" />
+        </label>
+
+        <p id="formError" class="error" role="alert" hidden></p>
+        <button id="submitBtn" class="btn-primary block" type="submit">نشر الإعلان</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
