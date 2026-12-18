@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -166,6 +166,11 @@
           <input name="price" type="number" min="0" step="0.5" inputmode="decimal" />
         </label>
 
+        <label class="field" id="priceTypeField">
+          <span>نوع السعر</span>
+          <select name="price_type"></select>
+        </label>
+
         <div class="row">
           <label class="field">
             <span>كود الدولة *</span>
@@ -181,10 +186,10 @@
         </div>
 
         <label class="field">
-          <span>صورة الأداة (اختياري)</span>
-          <input id="imgInput" type="file" accept="image/*" />
+          <span>صور الأداة (حتى 3 صور، اختياري)</span>
+          <input id="imgInput" type="file" accept="image/*" multiple />
         </label>
-        <img id="imgPreview" class="preview" alt="معاينة الصورة" hidden />
+        <div id="imgPreviews" class="img-previews"></div>
 
         <label class="field" id="codeField">
           <span>كود الحذف والتعديل * (4 أحرف على الأقل)</span>
@@ -239,7 +244,16 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- بطاقة تثبيت التطبيق -->
+  <div id="installCard" class="install-card" role="dialog" aria-label="تثبيت التطبيق" hidden>
+    <p id="installText">ثبّت تطبيق DentMarket على شاشتك الرئيسية لتصفح أسرع!</p>
+    <div class="install-actions">
+      <button id="installNow" class="btn-install" type="button">تثبيت</button>
+      <button id="installClose" class="install-x" type="button" aria-label="إغلاق">×</button>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=6" defer></script>
+  <script src="app.js?v=7" defer></script>
 </body>
 </html>

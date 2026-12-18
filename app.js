@@ -10,6 +10,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const BUCKET = 'listing-images';
 const PAGE_SIZE = 12;
 const MAX_IMAGE_MB = 5;
+const MAX_IMAGES = 3; // أقصى عدد صور للإعلان الواحد
 const CURRENCY = '₪';
 const COUNTRY_CODE = '970'; // لتحويل 05XXXXXXXX إلى صيغة واتساب الدولية (عدّله حسب بلدك)
 
@@ -22,9 +23,10 @@ const LISTING_TYPES = ['بيع', 'إعارة', 'مجاني', 'مطلوب'];
 const CONDITIONS = ['جديد', 'مستعمل - ممتاز', 'مستعمل - جيد'];
 const YEARS = ['سنة أولى', 'سنة ثانية', 'سنة ثالثة', 'سنة رابعة', 'سنة خامسة', 'الكل'];
 const STATUSES = ['متاح', 'محجوز', 'تم البيع'];
+const PRICE_TYPES = ['السعر ثابت', 'قابل للتفاوض'];
 // لا نطلب delete_code أبداً من المتصفح
 const PUBLIC_COLUMNS =
-  'id,title,description,category,listing_type,condition,price,academic_year,whatsapp_number,image_url,status,created_at';
+  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -42,6 +44,8 @@ const state = {
   current: null,   // الإعلان المفتوح حالياً
   ownerCode: null, // كود صاحب الإعلان بعد التحقق منه
   editing: null,   // الإعلان الجاري تعديله
+  newFiles: [],    // صور جديدة مختارة في النموذج (لم تُرفع بعد)
+  keepImages: [],  // روابط صور الإعلان الحالي التي يحتفظ بها المعلن عند التعديل
 };
 
 /* ---------- أدوات مساعدة ---------- */
@@ -151,7 +155,7 @@ function cardHTML(it) {
           ${reserved}
         </div>
         <h3 class="title">${esc(it.title)}</h3>
-        <div class="price">${esc(priceText(it))}</div>
+        <div class="price-row"><span class="price">${esc(priceText(it))}</span>${priceTypeBadge(it)}</div>
         <div class="meta-row">
           <span class="cond">${esc(it.condition)}</span>
           <time class="ago">${esc(timeAgo(it.created_at))}</time>
@@ -256,9 +260,7 @@ function openDetail(it) {
   state.ownerCode = null;
 
   $('#detailBody').innerHTML = `
-    <div class="detail-img">
-      ${it.image_url ? `<img src="${esc(it.image_url)}" alt="${esc(it.title)}" />` : '<div class="ph" aria-hidden="true">📘</div>'}
-    </div>
+    ${galleryHTML(it)}
     <div class="badges">
       <span class="badge" data-type="${esc(it.listing_type)}">${esc(it.listing_type)}</span>
       <span class="badge soft">${esc(it.category)}</span>
@@ -266,7 +268,7 @@ function openDetail(it) {
       ${statusBadgeHTML(it.status)}
     </div>
     <h3>${esc(it.title)}</h3>
-    <p class="price big">${esc(priceText(it))}</p>
+    <div class="price-row big-row"><p class="price big">${esc(priceText(it))}</p>${priceTypeBadge(it)}</div>
     <dl class="facts">
       <div><dt>الحالة</dt><dd>${esc(it.condition)}</dd></div>
       <div><dt>التصنيف</dt><dd>${esc(it.category)}</dd></div>
@@ -287,7 +289,14 @@ function openDetail(it) {
   $('#ownerActions').hidden = true;
   $('#ownerPanel').open = false;
 
+  $('#detailBody').insertAdjacentHTML(
+    'beforeend',
+    '<section class="similar"><h4>إعلانات مشابهة</h4><div id="similarBox" class="similar-grid"></div></section>'
+  );
+  initGallery();
   openModal('detailModal');
+  $('#detailModal .sheet').scrollTop = 0;
+  loadSimilar(it);
 }
 
 // فتح إعلان مباشرة من رابط يحتوي ?id=...
@@ -370,9 +379,117 @@ async function deleteListing() {
   toast('تم حذف الإعلان');
 }
 
+/* ---------- صور الإعلان والسعر ---------- */
+// قائمة صور الإعلان: الصور المتعددة أولاً، ثم الصورة القديمة إن وُجدت
+function galleryOf(it) {
+  if (Array.isArray(it.images) && it.images.length) return it.images;
+  return it.image_url ? [it.image_url] : [];
+}
+
+// وسم نوع السعر (يظهر للبيع فقط)
+function priceTypeBadge(it) {
+  if (it.listing_type !== 'بيع' || !it.price_type) return '';
+  return `<span class="pt" data-pt="${esc(it.price_type)}">${esc(it.price_type)}</span>`;
+}
+
+// معرض الصور داخل تفاصيل الإعلان: سحب بالإصبع، وأسهم، ونقاط
+function galleryHTML(it) {
+  const imgs = galleryOf(it);
+  if (!imgs.length) return '<div class="detail-img"><div class="ph" aria-hidden="true">📘</div></div>';
+  const slides = imgs.map((src) => `<div class="gallery-slide"><img src="${esc(src)}" alt="${esc(it.title)}" /></div>`).join('');
+  if (imgs.length === 1) return `<div class="gallery"><div class="gallery-track">${slides}</div></div>`;
+  const dots = imgs.map((_, i) => `<button type="button" data-dot="${i}" aria-label="الصورة ${i + 1}"></button>`).join('');
+  return `
+    <div class="gallery" id="gallery">
+      <div class="gallery-track" id="galleryTrack">${slides}</div>
+      <button type="button" class="gallery-nav next" data-nav="1" aria-label="الصورة التالية">‹</button>
+      <button type="button" class="gallery-nav prev" data-nav="-1" aria-label="الصورة السابقة">›</button>
+      <div class="gallery-dots" id="galleryDots">${dots}</div>
+    </div>`;
+}
+
+function initGallery() {
+  const track = $('#galleryTrack');
+  if (!track) return;
+  const slides = track.querySelectorAll('.gallery-slide');
+  const dots = document.querySelectorAll('#galleryDots button');
+  // الفهرس الحالي: القيمة مطلقة لأن اتجاه التمرير في RTL يكون سالباً
+  const current = () => Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+  const go = (i) => {
+    const n = Math.max(0, Math.min(slides.length - 1, i));
+    slides[n].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+  };
+  const paint = () => {
+    const c = current();
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === c)));
+  };
+  track.addEventListener('scroll', paint, { passive: true });
+  paint();
+  $('#gallery').addEventListener('click', (e) => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav) return go(current() + Number(nav.dataset.nav));
+    const dot = e.target.closest('[data-dot]');
+    if (dot) go(Number(dot.dataset.dot));
+  });
+}
+
+// إعلانات مشابهة: نفس نوع الإعلان أو نفس السنة الدراسية، دون الإعلان المفتوح
+async function loadSimilar(it) {
+  const box = $('#similarBox');
+  if (!box) return;
+  const base = () =>
+    sb.from('listings').select(PUBLIC_COLUMNS).neq('id', it.id).order('created_at', { ascending: false }).limit(3);
+  const jobs = [base().eq('listing_type', it.listing_type)];
+  if (it.academic_year) jobs.push(base().eq('academic_year', it.academic_year));
+
+  const results = await Promise.all(jobs);
+  if (state.current?.id !== it.id) return; // المستخدم فتح إعلاناً آخر في الأثناء
+
+  const seen = new Set();
+  const list = [];
+  results.forEach(({ data }) =>
+    (data || []).forEach((x) => {
+      if (!seen.has(x.id)) {
+        seen.add(x.id);
+        list.push(x);
+      }
+    })
+  );
+  const top = list.slice(0, 3);
+  if (!top.length) return (box.closest('.similar').hidden = true);
+  state.similar = top;
+  box.innerHTML = top.map(simCardHTML).join('');
+}
+
+function simCardHTML(it) {
+  const img = it.image_url
+    ? `<img src="${esc(it.image_url)}" alt="" loading="lazy" />`
+    : '<div class="ph" aria-hidden="true">📘</div>';
+  return `
+    <button type="button" class="sim-card" data-sim="${esc(it.id)}">
+      <div class="sim-img">${img}</div>
+      <div class="sim-body">
+        <div class="sim-title">${esc(it.title)}</div>
+        <div class="sim-price">${esc(priceText(it))}</div>
+      </div>
+    </button>`;
+}
+
+// معاينة الصور في النموذج: الصور المحفوظة والجديدة معاً، مع زر حذف لكل صورة
+function renderImagePreviews() {
+  const parts = [
+    ...state.keepImages.map((src, i) => ({ src, rm: `keep:${i}` })),
+    ...state.newFiles.map((f, i) => ({ src: URL.createObjectURL(f), rm: `new:${i}` })),
+  ];
+  $('#imgPreviews').innerHTML = parts
+    .map((p) => `<div class="img-thumb"><img src="${esc(p.src)}" alt="" /><button type="button" data-rm="${p.rm}" aria-label="حذف الصورة">×</button></div>`)
+    .join('');
+}
+
 /* ---------- نموذج النشر / التعديل ---------- */
 function togglePriceField() {
   $('#priceField').hidden = formField('listing_type').value !== 'بيع';
+  $('#priceTypeField').hidden = $('#priceField').hidden;
 }
 
 function openForm(item = null) {
@@ -384,21 +501,21 @@ function openForm(item = null) {
   $('#codeField').hidden = !!item;
   $('#agreeField').hidden = !!item;
 
-  const img = $('#imgPreview');
+  state.newFiles = [];
+  state.keepImages = [];
   if (item) {
     ['title', 'description', 'category', 'listing_type', 'condition', 'academic_year', 'price']
       .forEach((k) => (formField(k).value = item[k] ?? ''));
+    formField('price_type').value = item.price_type || 'السعر ثابت';
     // تعبئة كود الدولة والرقم المحلي من الرقم المحفوظ (يدعم الأرقام القديمة التي تبدأ بـ 0)
     const raw = String(item.whatsapp_number || '');
     const pc = raw.startsWith('972') ? '972' : '970';
     formField('country_code').value = pc;
     formField('whatsapp_number').value = raw.startsWith(pc) ? raw.slice(pc.length) : raw.replace(/^0/, '');
-    img.src = item.image_url || '';
-    img.hidden = !item.image_url;
-  } else {
-    img.hidden = true;
+    state.keepImages = galleryOf(item);
   }
-
+  $('#imgInput').value = '';
+  renderImagePreviews();
   togglePriceField();
   openModal('formModal');
 }
@@ -416,14 +533,12 @@ function validateForm() {
   const price = formField('price').value;
   const phone = normalizePhone(formField('country_code').value, formField('whatsapp_number').value);
   const code = formField('delete_code').value.trim();
-  const file = $('#imgInput').files[0];
-
   if (!state.editing && !formField('agree_rules').checked) return 'يجب الموافقة على قواعد السوق قبل النشر';
   if (title.length < 3) return 'العنوان يجب أن يكون 3 أحرف على الأقل';
   if (type === 'بيع' && (price === '' || Number(price) < 0)) return 'أدخل سعراً صحيحاً للبيع';
   if (!ALLOWED_PHONE_RE.test(phone)) return 'رقم الواتساب غير صحيح: اختر كود الدولة الصحيح، واكتب الرقم المحلي (مثال: 0599123456)';
   if (!state.editing && code.length < 4) return 'كود الحذف يجب أن يكون 4 أحرف على الأقل';
-  if (file && file.size > MAX_IMAGE_MB * 1024 * 1024) return `حجم الصورة يتجاوز ${MAX_IMAGE_MB} ميغابايت`;
+  if (state.newFiles.some((f) => f.size > MAX_IMAGE_MB * 1024 * 1024)) return `حجم كل صورة يجب ألا يتجاوز ${MAX_IMAGE_MB} ميغابايت`;
   return null;
 }
 
@@ -452,8 +567,12 @@ async function onSubmit(e) {
   btn.textContent = 'جاري الحفظ…';
 
   try {
-    const file = $('#imgInput').files[0];
     const type = formField('listing_type').value;
+
+    // نرفع الصور الجديدة ثم نضمّها إلى الصور التي احتفظ بها المعلن
+    const uploaded = [];
+    for (const f of state.newFiles) uploaded.push(await uploadImage(f));
+    const images = [...state.keepImages, ...uploaded];
 
     const payload = {
       title: formField('title').value.trim(),
@@ -462,9 +581,11 @@ async function onSubmit(e) {
       listing_type: type,
       condition: formField('condition').value,
       price: type === 'بيع' ? Number(formField('price').value || 0) : 0,
+      price_type: type === 'بيع' ? formField('price_type').value : null,
       academic_year: formField('academic_year').value,
       whatsapp_number: normalizePhone(formField('country_code').value, formField('whatsapp_number').value),
-      image_url: file ? await uploadImage(file) : (target?.image_url ?? null),
+      images,
+      image_url: images[0] || null, // الصورة الأولى تبقى صورة البطاقة
     };
 
     if (target) {
@@ -628,6 +749,64 @@ function initContactAdmin() {
   a.href = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(ADMIN_MESSAGE)}`;
 }
 
+/* ---------- تثبيت التطبيق: بطاقة لطيفة + تلميح iOS ---------- */
+const INSTALL_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000; // لا تُعاد البطاقة قبل 7 أيام من الإغلاق
+
+function initInstall() {
+  const card = $('#installCard');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let deferred = null;
+
+  const snoozed = () => {
+    try {
+      return Date.now() - Number(localStorage.getItem('installDismissedAt') || 0) < INSTALL_SNOOZE_MS;
+    } catch (e) {
+      return false;
+    }
+  };
+  const showCard = () => {
+    if (!isStandalone && !snoozed()) card.hidden = false;
+  };
+  const hideCard = () => (card.hidden = true);
+  const dismissCard = () => {
+    hideCard();
+    try { localStorage.setItem('installDismissedAt', String(Date.now())); } catch (e) {}
+  };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    $('#installBtn').hidden = false;
+    $('#installNow').hidden = false;
+    $('#installText').textContent = 'ثبّت تطبيق DentMarket على شاشتك الرئيسية لتصفح أسرع!';
+    showCard();
+  });
+
+  // iOS لا يدعم حدث التثبيت، فنعرض التعليمات يدوياً
+  if (isIOS && !isStandalone) {
+    $('#installNow').hidden = true;
+    $('#installText').textContent = 'لتثبيت التطبيق: اضغط زر المشاركة ⬆️ ثم اختر «إضافة إلى الشاشة الرئيسية»';
+    showCard();
+  }
+
+  const doInstall = async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice;
+    deferred = null;
+    $('#installBtn').hidden = true;
+    hideCard();
+  };
+  $('#installBtn').addEventListener('click', doInstall);
+  $('#installNow').addEventListener('click', doInstall);
+  $('#installClose').addEventListener('click', dismissCard);
+  window.addEventListener('appinstalled', () => {
+    $('#installBtn').hidden = true;
+    hideCard();
+  });
+}
+
 /* ---------- التهيئة ---------- */
 function init() {
   initTheme();
@@ -645,6 +824,7 @@ function init() {
   fillSelect(formField('listing_type'), LISTING_TYPES);
   fillSelect(formField('condition'), CONDITIONS);
   fillSelect(formField('academic_year'), YEARS);
+  fillSelect(formField('price_type'), PRICE_TYPES);
   renderChips();
 
   // الفلاتر والبحث
@@ -705,12 +885,20 @@ function init() {
   $('#listingForm').addEventListener('submit', onSubmit);
   formField('listing_type').addEventListener('change', togglePriceField);
   $('#imgInput').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    const img = $('#imgPreview');
-    if (file) {
-      img.src = URL.createObjectURL(file);
-      img.hidden = false;
-    }
+    const files = [...e.target.files];
+    const room = MAX_IMAGES - state.keepImages.length - state.newFiles.length;
+    if (files.length > room) toast(`يمكن رفع ${MAX_IMAGES} صور كحد أقصى للإعلان`);
+    state.newFiles.push(...files.slice(0, Math.max(0, room)));
+    e.target.value = '';
+    renderImagePreviews();
+  });
+  $('#imgPreviews').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rm]');
+    if (!b) return;
+    const [kind, idx] = b.dataset.rm.split(':');
+    if (kind === 'keep') state.keepImages.splice(Number(idx), 1);
+    else state.newFiles.splice(Number(idx), 1);
+    renderImagePreviews();
   });
 
   // مشاركة الإعلان من نافذة التفاصيل
@@ -745,21 +933,16 @@ function init() {
   $('#rulesLink').addEventListener('click', () => openModal('rulesModal'));
   $('#reportBtn').addEventListener('click', reportListing);
 
+  // النقر على الإعلانات المشابهة يفتح تفاصيلها
+  $('#detailBody').addEventListener('click', (e) => {
+    const sim = e.target.closest('[data-sim]');
+    if (!sim) return;
+    const it = state.similar.find((x) => x.id === sim.dataset.sim);
+    if (it) openDetail(it);
+  });
+
   // تثبيت التطبيق كـ PWA
-  let deferredInstall = null;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstall = e;
-    $('#installBtn').hidden = false;
-  });
-  $('#installBtn').addEventListener('click', async () => {
-    if (!deferredInstall) return;
-    deferredInstall.prompt();
-    await deferredInstall.userChoice;
-    deferredInstall = null;
-    $('#installBtn').hidden = true;
-  });
-  window.addEventListener('appinstalled', () => ($('#installBtn').hidden = true));
+  initInstall();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
