@@ -971,7 +971,7 @@ a.btn-sm {
   width: max-content;
   direction: ltr;
   white-space: nowrap;
-  animation: announceMove 18s linear infinite;
+  animation: announceMove 10s linear infinite;
 }
 
 .announce-track span {
@@ -984,12 +984,13 @@ a.btn-sm {
   animation-play-state: paused;
 }
 
+/* الحركة من اليسار إلى اليمين: يدخل النص من اليسار ويخرج من اليمين */
 @keyframes announceMove {
   from {
-    transform: translateX(0);
+    transform: translateX(-50%);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(0);
   }
 }
 
