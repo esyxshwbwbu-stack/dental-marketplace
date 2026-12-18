@@ -490,6 +490,92 @@ async function reportListing() {
   toast('شكراً، تم استلام البلاغ وسيُراجع 🙏');
 }
 
+/* ---------- لوحة الإدارة (تظهر فقط عند فتح الرابط بـ ?admin=1) ---------- */
+let adminKey = null; // كلمة المرور تبقى في الذاكرة فقط، ولا تُحفظ في المتصفح
+
+function initAdmin() {
+  if (new URLSearchParams(location.search).get('admin') !== '1') return;
+  $('#adminBtn').hidden = false;
+  $('#adminBtn').addEventListener('click', openAdmin);
+  $('#adminPendingOnly').addEventListener('change', loadAdminList);
+  $('#adminList').addEventListener('click', adminAction);
+}
+
+async function openAdmin() {
+  if (!adminKey) {
+    const pw = window.prompt('كلمة مرور الإدارة:');
+    if (!pw) return;
+    adminKey = pw;
+  }
+  openModal('adminModal');
+  await loadAdminList();
+}
+
+function adminRowHTML(it) {
+  const badge = it.approved
+    ? '<span class="status" data-status="متاح">معتمد</span>'
+    : '<span class="status" data-status="محجوز">بانتظار الموافقة</span>';
+  const reports = it.reports_count > 0 ? `<span class="report-count">🚩 ${it.reports_count} بلاغ</span>` : '';
+  const toggle = it.approved
+    ? '<button type="button" data-act="hide">إخفاء</button>'
+    : '<button type="button" class="ok" data-act="approve">موافقة</button>';
+  return `
+    <div class="admin-row" data-id="${esc(it.id)}">
+      <div class="admin-info">
+        <strong>${esc(it.title)}</strong>
+        <small>${esc(it.listing_type)} · ${esc(priceText(it))} · ${esc(it.whatsapp_number)}</small>
+        <div class="badges">${badge} ${reports}</div>
+      </div>
+      <div class="admin-actions">
+        ${toggle}
+        <button type="button" class="danger" data-act="delete">حذف</button>
+      </div>
+    </div>`;
+}
+
+async function loadAdminList() {
+  const list = $('#adminList');
+  list.innerHTML = '<p class="muted center">جاري التحميل…</p>';
+  const { data, error } = await sb.rpc('admin_list_listings', {
+    p_key: adminKey,
+    p_only_pending: $('#adminPendingOnly').checked,
+  });
+  if (error) {
+    adminKey = null;
+    list.innerHTML = '';
+    return toast(error.message.includes('كلمة المرور') ? 'كلمة المرور غير صحيحة' : 'تعذّر التحميل: ' + error.message);
+  }
+  list.innerHTML = data.length
+    ? data.map(adminRowHTML).join('')
+    : '<p class="muted center">لا توجد إعلانات.</p>';
+}
+
+async function adminAction(e) {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const id = btn.closest('.admin-row').dataset.id;
+  const act = btn.dataset.act;
+
+  let result;
+  if (act === 'delete') {
+    if (!confirm('حذف الإعلان نهائياً؟')) return;
+    result = await sb.rpc('admin_delete_listing', { p_key: adminKey, p_id: id });
+  } else {
+    result = await sb.rpc('admin_set_approved', {
+      p_key: adminKey,
+      p_id: id,
+      p_approved: act === 'approve',
+    });
+  }
+
+  const { data, error } = result;
+  if (error || !data) return toast('تعذّر التنفيذ' + (error ? ': ' + error.message : ''));
+
+  toast('تم التنفيذ ✅');
+  await loadAdminList();
+  reload(); // تحديث الصفحة العامة
+}
+
 /* ---------- التهيئة ---------- */
 function init() {
   if (SUPABASE_URL.includes('YOUR-')) {
@@ -594,6 +680,9 @@ function init() {
     const open = [...document.querySelectorAll('.modal:not([hidden])')].pop();
     if (open) closeModal(open.id);
   });
+
+  // لوحة الإدارة
+  initAdmin();
 
   // القواعد والبلاغات
   $('#rulesBtn').addEventListener('click', () => openModal('rulesModal'));

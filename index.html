@@ -29,6 +29,7 @@
       <h1 class="brand"><span aria-hidden="true">🦷</span> DentMarket</h1>
       <div class="top-actions">
         <button id="rulesBtn" class="btn-sm" type="button">📜 القواعد</button>
+        <button id="adminBtn" class="btn-sm" type="button" hidden>🛠️ الإدارة</button>
         <button id="installBtn" class="btn-sm" hidden>تثبيت التطبيق</button>
       </div>
     </div>
@@ -195,6 +196,18 @@
         <li>بالنشر تُقرّ بأنك قرأت هذه القواعد وتلتزم بها.</li>
       </ol>
       <button class="btn-primary block" type="button" data-close="rulesModal">فهمت</button>
+    </div>
+  </div>
+
+  <!-- لوحة الإدارة: تظهر فقط عند فتح الرابط بـ ?admin=1 -->
+  <div id="adminModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adminHeading">
+      <div class="sheet-head">
+        <h2 id="adminHeading">لوحة الإدارة</h2>
+        <button class="icon-btn" data-close="adminModal" aria-label="إغلاق">✕</button>
+      </div>
+      <label class="admin-filter"><input type="checkbox" id="adminPendingOnly" /> بانتظار الموافقة فقط</label>
+      <div id="adminList" class="admin-list"></div>
     </div>
   </div>
 

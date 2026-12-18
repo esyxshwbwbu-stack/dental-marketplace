@@ -862,6 +862,77 @@ button {
   border-radius: 12px;
 }
 
+/* ---------- لوحة الإدارة ---------- */
+.admin-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.admin-filter input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.admin-list {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.admin-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-info small {
+  color: var(--muted);
+}
+
+.admin-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.admin-actions button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 700;
+  background: var(--bg);
+}
+
+.admin-actions .ok {
+  background: #e7f8ef;
+  color: #067647;
+}
+
+.admin-actions .danger {
+  background: #fef3f2;
+  color: var(--danger);
+}
+
+.report-count {
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 13px;
+}
+
 /* ---------- رسالة سريعة ---------- */
 .toast {
   position: fixed;
