@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -23,7 +23,12 @@
 <body>
   <!-- شريط الإعلان العلوي -->
   <div id="announce" class="announce">
-    <span>نسخة تجريبية 🚧 | آراؤكم تهمنا للتطوير • تصميم: معاذ فرج</span>
+    <div class="announce-viewport">
+      <div class="announce-track">
+        <span>نسخة تجريبية 🚧 | آراؤكم تهمنا للتطوير • تصميم: معاذ فرج</span>
+        <span aria-hidden="true">نسخة تجريبية 🚧 | آراؤكم تهمنا للتطوير • تصميم: معاذ فرج</span>
+      </div>
+    </div>
     <button id="announceClose" class="announce-close" type="button" aria-label="إغلاق الشريط">×</button>
   </div>
 
@@ -235,6 +240,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>

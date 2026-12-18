@@ -949,14 +949,54 @@ a.btn-sm {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
   min-height: 30px;
-  padding: 4px 36px;
   background: linear-gradient(90deg, var(--accent), var(--accent-d));
   color: #fff;
   font-size: 13px;
   font-weight: 700;
-  text-align: center;
+  overflow: hidden;
+}
+
+/* منطقة العرض: تقص النص ولا تسمح له بالتداخل مع زر الإغلاق */
+.announce-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  margin-inline: 36px;
+}
+
+/* المسار يحتوي نسختين من النص متجاورتين، والحركة تنقل المسار بعرض نسخة واحدة لتكرار سلس */
+.announce-track {
+  display: flex;
+  width: max-content;
+  direction: ltr;
+  white-space: nowrap;
+  animation: announceMove 18s linear infinite;
+}
+
+.announce-track span {
+  direction: rtl;
+  padding-inline-end: 48px;
+}
+
+.announce:hover .announce-track,
+.announce.paused .announce-track {
+  animation-play-state: paused;
+}
+
+@keyframes announceMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announce-track {
+    animation: none;
+  }
 }
 
 .announce[hidden] {

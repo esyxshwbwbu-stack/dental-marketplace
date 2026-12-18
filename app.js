@@ -14,7 +14,7 @@ const CURRENCY = '₪';
 const COUNTRY_CODE = '970'; // لتحويل 05XXXXXXXX إلى صيغة واتساب الدولية (عدّله حسب بلدك)
 
 // رقم الإدارة لزر "تواصل مع الإدارة": بالصيغة الدولية بدون + وبدون صفر بادئ، مثال: 970597123456
-const ADMIN_WHATSAPP = '+972597059160';
+const ADMIN_WHATSAPP = 'YOUR_PHONE_NUMBER';
 const ADMIN_MESSAGE = 'مرحباً معاذ، أود التواصل مع إدارة DentMarket بخصوص:';
 
 const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'مستلزمات عامة', 'مطلوب'];
@@ -615,13 +615,12 @@ function initTheme() {
 
 function initAnnounce() {
   const box = $('#announce');
-  let closed = false;
-  try { closed = localStorage.getItem('announceClosed') === '1'; } catch (e) {}
-  if (closed) box.hidden = true;
-  $('#announceClose').addEventListener('click', () => {
-    box.hidden = true;
-    try { localStorage.setItem('announceClosed', '1'); } catch (e) {}
-  });
+  // الإغلاق للجلسة الحالية فقط، ولا يُحفظ في التخزين، فيظهر الشريط من جديد عند فتح الموقع
+  $('#announceClose').addEventListener('click', () => (box.hidden = true));
+  // إيقاف الحركة مؤقتاً عند لمس الشريط على الجوال
+  box.addEventListener('touchstart', () => box.classList.add('paused'), { passive: true });
+  box.addEventListener('touchend', () => box.classList.remove('paused'));
+  box.addEventListener('touchcancel', () => box.classList.remove('paused'));
 }
 
 function initContactAdmin() {
