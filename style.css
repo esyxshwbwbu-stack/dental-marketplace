@@ -801,6 +801,67 @@ button {
   }
 }
 
+/* ---------- الإشراف: القواعد والبلاغات ---------- */
+.top-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.agree {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.agree label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.agree input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--accent-d);
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 4px;
+}
+
+.rules-list {
+  padding-inline-start: 22px;
+  margin: 0 0 16px;
+  display: grid;
+  gap: 10px;
+  line-height: 1.8;
+  color: #344054;
+  font-size: 15px;
+}
+
+.btn-report {
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font-weight: 700;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 12px;
+}
+
 /* ---------- رسالة سريعة ---------- */
 .toast {
   position: fixed;

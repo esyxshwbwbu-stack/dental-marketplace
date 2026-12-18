@@ -27,7 +27,10 @@
   <header class="topbar">
     <div class="topbar-row">
       <h1 class="brand"><span aria-hidden="true">🦷</span> DentMarket</h1>
-      <button id="installBtn" class="btn-sm" hidden>تثبيت التطبيق</button>
+      <div class="top-actions">
+        <button id="rulesBtn" class="btn-sm" type="button">📜 القواعد</button>
+        <button id="installBtn" class="btn-sm" hidden>تثبيت التطبيق</button>
+      </div>
     </div>
     <input id="search" class="search" type="search" placeholder="ابحث عن أداة، مستلزم، كتاب…" autocomplete="off" />
   </header>
@@ -76,6 +79,8 @@
       </div>
 
       <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a>
+
+      <button id="reportBtn" class="btn-report block" type="button">🚩 إبلاغ عن هذا الإعلان</button>
 
       <details id="ownerPanel" class="owner">
         <summary>أنا صاحب هذا الإعلان</summary>
@@ -159,9 +164,37 @@
           <input name="delete_code" type="text" autocomplete="off" maxlength="20" />
         </label>
 
+        <div class="agree" id="agreeField">
+          <label><input type="checkbox" name="agree_rules" /> أوافق على قواعد السوق</label>
+          <button type="button" id="rulesLink" class="link-btn">اقرأ القواعد</button>
+        </div>
+
         <p id="formError" class="error" role="alert" hidden></p>
         <button id="submitBtn" class="btn-primary block" type="submit">نشر الإعلان</button>
       </form>
+    </div>
+  </div>
+
+  <!-- قواعد السوق -->
+  <div id="rulesModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rulesHeading">
+      <div class="sheet-head">
+        <h2 id="rulesHeading">قواعد سوق DentMarket</h2>
+        <button class="icon-btn" data-close="rulesModal" aria-label="إغلاق">✕</button>
+      </div>
+      <ol class="rules-list">
+        <li>السوق للطلاب والعاملين في المعمل والعيادة فقط، ويُمنع أي إعلان لا علاقة له بطب الأسنان أو الدراسة.</li>
+        <li>الأدوات الطبية المستعملة يجب أن تكون نظيفة ومعقمة وسليمة، ويُمنع نشر أي أداة تُستخدم مع المرضى دون تعقيم واضح.</li>
+        <li>يُمنع نشر الأدوية والمواد الخاضعة للرقابة، ومنها المخدّرات الموضعية والمضادات الحيوية، مهما كانت الحالة.</li>
+        <li>يُمنع نشر أي بيانات تخص المرضى، سواء صوراً أو أسماء أو سجلات طبية.</li>
+        <li>الإعلان يجب أن يكون صادقاً ودقيقاً، مع ذكر الحالة الحقيقية للأداة وصورة واضحة، ويُمنع الإعلان عن شيء غير متوفر.</li>
+        <li>التعامل يتم مباشرة بين الطرفين عبر واتساب، والموقع وسيط للتعارف فقط، ولا يتحمل مسؤولية أي صفقة أو خلاف.</li>
+        <li>اللقاءات تكون في أماكن عامة أو داخل الكلية أو العيادة، ويُفضّل اصطحاب شخص آخر عند الاستلام أو التسليم.</li>
+        <li>يُمنع التكرار والسبام، ونشر إعلانات تجارية من غير الطلاب.</li>
+        <li>يحق للإدارة حذف أي إعلان يخالف القواعد، ويُخفى الإعلان تلقائياً بعد عدة بلاغات حتى تتم مراجعته.</li>
+        <li>بالنشر تُقرّ بأنك قرأت هذه القواعد وتلتزم بها.</li>
+      </ol>
+      <button class="btn-primary block" type="button" data-close="rulesModal">فهمت</button>
     </div>
   </div>
 

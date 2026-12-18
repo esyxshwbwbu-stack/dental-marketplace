@@ -367,6 +367,7 @@ function openForm(item = null) {
   $('#formTitle').textContent = item ? 'تعديل الإعلان' : 'إعلان جديد';
   $('#submitBtn').textContent = item ? 'حفظ التعديلات' : 'نشر الإعلان';
   $('#codeField').hidden = !!item;
+  $('#agreeField').hidden = !!item;
 
   const img = $('#imgPreview');
   if (item) {
@@ -397,6 +398,7 @@ function validateForm() {
   const code = formField('delete_code').value.trim();
   const file = $('#imgInput').files[0];
 
+  if (!state.editing && !formField('agree_rules').checked) return 'يجب الموافقة على قواعد السوق قبل النشر';
   if (title.length < 3) return 'العنوان يجب أن يكون 3 أحرف على الأقل';
   if (type === 'بيع' && (price === '' || Number(price) < 0)) return 'أدخل سعراً صحيحاً للبيع';
   if (phone.length < 9 || phone.length > 15) return 'رقم الواتساب غير صحيح';
@@ -463,7 +465,7 @@ async function onSubmit(e) {
         .insert({ ...payload, delete_code: formField('delete_code').value.trim() });
       if (insErr) throw insErr;
 
-      toast('تم نشر إعلانك بنجاح 🎉');
+      toast('تم استلام إعلانك ✅ وسيظهر بعد مراجعته');
       reload();
     }
     closeModal('formModal');
@@ -472,6 +474,20 @@ async function onSubmit(e) {
   } finally {
     btn.disabled = false;
   }
+}
+
+/* ---------- الإبلاغ عن إعلان ---------- */
+async function reportListing() {
+  const it = state.current;
+  if (!it) return;
+  const reason = window.prompt('ما سبب البلاغ؟ (5 أحرف على الأقل)', '');
+  if (reason === null) return;
+  const clean = reason.trim();
+  if (clean.length < 5) return toast('الرجاء كتابة سبب واضح للبلاغ');
+
+  const { error } = await sb.from('reports').insert({ listing_id: it.id, reason: clean.slice(0, 300) });
+  if (error) return toast('تعذّر إرسال البلاغ: ' + error.message);
+  toast('شكراً، تم استلام البلاغ وسيُراجع 🙏');
 }
 
 /* ---------- التهيئة ---------- */
@@ -578,6 +594,11 @@ function init() {
     const open = [...document.querySelectorAll('.modal:not([hidden])')].pop();
     if (open) closeModal(open.id);
   });
+
+  // القواعد والبلاغات
+  $('#rulesBtn').addEventListener('click', () => openModal('rulesModal'));
+  $('#rulesLink').addEventListener('click', () => openModal('rulesModal'));
+  $('#reportBtn').addEventListener('click', reportListing);
 
   // تثبيت التطبيق كـ PWA
   let deferredInstall = null;
