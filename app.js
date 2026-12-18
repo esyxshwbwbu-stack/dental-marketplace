@@ -13,6 +13,10 @@ const MAX_IMAGE_MB = 5;
 const CURRENCY = '₪';
 const COUNTRY_CODE = '970'; // لتحويل 05XXXXXXXX إلى صيغة واتساب الدولية (عدّله حسب بلدك)
 
+// رقم الإدارة لزر "تواصل مع الإدارة": بالصيغة الدولية بدون + وبدون صفر بادئ، مثال: 970597123456
+const ADMIN_WHATSAPP = 'YOUR_PHONE_NUMBER';
+const ADMIN_MESSAGE = 'مرحباً معاذ، أود التواصل مع إدارة DentMarket بخصوص:';
+
 const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'مستلزمات عامة', 'مطلوب'];
 const LISTING_TYPES = ['بيع', 'إعارة', 'مجاني', 'مطلوب'];
 const CONDITIONS = ['جديد', 'مستعمل - ممتاز', 'مستعمل - جيد'];
@@ -576,8 +580,45 @@ async function adminAction(e) {
   reload(); // تحديث الصفحة العامة
 }
 
+/* ---------- الوضع الداكن / شريط الإعلان / تواصل الإدارة ---------- */
+function applyTheme(dark) {
+  if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  $('#themeBtn').textContent = dark ? '☀️' : '🌙';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1320' : '#1e3a5f';
+}
+
+function initTheme() {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark');
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+    applyTheme(dark);
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+  });
+}
+
+function initAnnounce() {
+  const box = $('#announce');
+  let closed = false;
+  try { closed = localStorage.getItem('announceClosed') === '1'; } catch (e) {}
+  if (closed) box.hidden = true;
+  $('#announceClose').addEventListener('click', () => {
+    box.hidden = true;
+    try { localStorage.setItem('announceClosed', '1'); } catch (e) {}
+  });
+}
+
+function initContactAdmin() {
+  const a = $('#contactAdminBtn');
+  a.href = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(ADMIN_MESSAGE)}`;
+}
+
 /* ---------- التهيئة ---------- */
 function init() {
+  initTheme();
+  initAnnounce();
+  initContactAdmin();
+
   if (SUPABASE_URL.includes('YOUR-')) {
     toast('⚠️ أضف إعدادات Supabase في أعلى ملف app.js', 6000);
   }

@@ -14,9 +14,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
+  <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
+  <script>
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+  </script>
 </head>
 <body>
+  <!-- شريط الإعلان العلوي -->
+  <div id="announce" class="announce">
+    <span>نسخة تجريبية 🚧 | آراؤكم تهمنا للتطوير • تصميم: معاذ فرج</span>
+    <button id="announceClose" class="announce-close" type="button" aria-label="إغلاق الشريط">×</button>
+  </div>
+
   <!-- شاشة البداية: تعمل بـ CSS فقط ولا تنتظر Supabase -->
   <div id="splash" class="splash" aria-hidden="true">
     <img src="logo.png" alt="" class="splash-logo" width="180" height="180" />
@@ -29,6 +39,8 @@
       <h1 class="brand"><span aria-hidden="true">🦷</span> DentMarket</h1>
       <div class="top-actions">
         <button id="rulesBtn" class="btn-sm" type="button">📜 القواعد</button>
+        <a id="contactAdminBtn" class="btn-sm" target="_blank" rel="noopener">💬 تواصل مع الإدارة</a>
+        <button id="themeBtn" class="btn-sm" type="button" aria-label="تبديل الوضع الفاتح والداكن">🌙</button>
         <button id="adminBtn" class="btn-sm" type="button" hidden>🛠️ الإدارة</button>
         <button id="installBtn" class="btn-sm" hidden>تثبيت التطبيق</button>
       </div>
@@ -214,6 +226,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

@@ -5,6 +5,10 @@
 :root {
   --primary: #1e3a5f;
   --primary-2: #2b5282;
+  --head-1: #1e3a5f;
+  --head-2: #2b5282;
+  --surface: #ffffff;
+  --input-bg: #ffffff;
   --accent: #0f9d9a;
   --accent-d: #0b7d7b;
   --bg: #f4f7fb;
@@ -93,7 +97,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  background: linear-gradient(135deg, var(--head-1), var(--head-2));
   color: #fff;
   padding: 12px 14px 14px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
@@ -804,7 +808,14 @@ button {
 /* ---------- الإشراف: القواعد والبلاغات ---------- */
 .top-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
+}
+
+a.btn-sm {
+  display: inline-block;
+  text-decoration: none;
 }
 
 .agree {
@@ -931,6 +942,143 @@ button {
   color: var(--danger);
   font-weight: 700;
   font-size: 13px;
+}
+
+/* ---------- شريط الإعلان العلوي ---------- */
+.announce {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 36px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-d));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.announce[hidden] {
+  display: none;
+}
+
+.announce-close {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* ---------- الوضع الداكن ---------- */
+[data-theme="dark"] {
+  --bg: #0b1320;
+  --card: #162235;
+  --surface: #162235;
+  --input-bg: #1d2b40;
+  --text: #e6edf5;
+  --muted: #98a2b3;
+  --line: #2a3a52;
+  --primary: #8fb4e0;
+  --head-1: #0f1d33;
+  --head-2: #16294a;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .search,
+[data-theme="dark"] .chip,
+[data-theme="dark"] .filters select,
+[data-theme="dark"] .field input,
+[data-theme="dark"] .field select,
+[data-theme="dark"] .field textarea,
+[data-theme="dark"] #ownerCode,
+[data-theme="dark"] .btn-ghost,
+[data-theme="dark"] .mini-share,
+[data-theme="dark"] .status-seg button[aria-pressed="true"] {
+  background: var(--input-bg);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .sheet {
+  background: var(--card);
+}
+
+[data-theme="dark"] .thumb,
+[data-theme="dark"] .detail-img {
+  background: #1d2b40;
+}
+
+[data-theme="dark"] .badge {
+  background: #123b3a;
+  color: #7fd6d3;
+}
+
+[data-theme="dark"] .badge[data-type="بيع"] {
+  background: #1d2f52;
+  color: #9db9ea;
+}
+
+[data-theme="dark"] .badge[data-type="إعارة"] {
+  background: #4a3314;
+  color: #fdb022;
+}
+
+[data-theme="dark"] .badge[data-type="مجاني"],
+[data-theme="dark"] .status,
+[data-theme="dark"] .btn-wa-soft,
+[data-theme="dark"] .admin-actions .ok {
+  background: #123524;
+  color: #75e0a7;
+}
+
+[data-theme="dark"] .badge[data-type="مطلوب"],
+[data-theme="dark"] .btn-danger,
+[data-theme="dark"] .error,
+[data-theme="dark"] .admin-actions .danger {
+  background: #3d1a1a;
+  color: #fda29b;
+}
+
+[data-theme="dark"] .status[data-status="محجوز"] {
+  background: #3f2e0c;
+  color: #fdb022;
+  border-color: #7a5a1a;
+}
+
+[data-theme="dark"] .status[data-status="تم البيع"] {
+  background: #2a3442;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .desc,
+[data-theme="dark"] .rules-list {
+  color: #c3ccd8;
+}
+
+[data-theme="dark"] .btn-primary {
+  background: var(--accent-d);
+}
+
+[data-theme="dark"] .splash {
+  background: #0b1320;
+}
+
+[data-theme="dark"] .splash-title {
+  color: #5fd3d0;
+}
+
+[data-theme="dark"] .modal {
+  background: rgba(0, 0, 0, 0.65);
 }
 
 /* ---------- رسالة سريعة ---------- */
