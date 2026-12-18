@@ -735,29 +735,17 @@ function initTheme() {
 }
 
 const ANNOUNCE_TEXT = 'نسخة تجريبية 🚧 | آراؤكم تهمنا للتطوير • تصميم: معاذ فرج';
-const ANNOUNCE_SPEED = 50; // سرعة الحركة بالبكسل في الثانية
-
-// يبني الشريط: عدد النسخ يكفي لملء عرض الشاشة، والمجموعة الثانية مطابقة للأولى،
-// فتكون الحركة مستمرة بلا فراغ ولا قفزة عند تكرار الدورة
+// يبني الشريط بعدد ثابت من النسخ يكفي لملء أي شاشة (بدون قياس الأبعاد، لأن القياس يختلف على الهاتف)،
+// والمجموعة الثانية مطابقة للأولى، فتكون الحركة مستمرة بلا فراغ ولا قفزة
 function buildAnnounce() {
-  const track = $('#announceTrack');
-  const vp = $('#announceViewport');
-  track.innerHTML = '<span>' + esc(ANNOUNCE_TEXT) + '</span>';
-  const w = track.firstElementChild.getBoundingClientRect().width || 1; // عرض النسخة الواحدة مع المسافة
-  const copies = Math.ceil(vp.clientWidth / w) + 1;
+  const copies = 6;
   const group = `<div class="announce-group">${`<span>${esc(ANNOUNCE_TEXT)}</span>`.repeat(copies)}</div>`;
-  track.innerHTML = group + group.replace('class="announce-group"', 'class="announce-group" aria-hidden="true"');
-  track.style.animationDuration = `${(copies * w) / ANNOUNCE_SPEED}s`;
+  $('#announceTrack').innerHTML = group + group.replace('class="announce-group"', 'class="announce-group" aria-hidden="true"');
 }
 
 function initAnnounce() {
   const box = $('#announce');
   buildAnnounce();
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(buildAnnounce, 200);
-  });
   // الإغلاق للجلسة الحالية فقط، ولا يُحفظ في التخزين، فيظهر الشريط من جديد عند فتح الموقع
   $('#announceClose').addEventListener('click', () => (box.hidden = true));
   // إيقاف الحركة مؤقتاً عند لمس الشريط على الجوال

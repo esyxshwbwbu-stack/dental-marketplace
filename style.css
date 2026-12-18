@@ -971,7 +971,7 @@ a.btn-sm {
   width: max-content;
   direction: ltr;
   white-space: nowrap;
-  animation: announceMove 10s linear infinite;
+  animation: announceMove 40s linear infinite;
 }
 
 .announce-track span {
