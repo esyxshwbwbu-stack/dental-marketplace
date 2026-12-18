@@ -734,8 +734,30 @@ function initTheme() {
   });
 }
 
+const ANNOUNCE_TEXT = 'نسخة تجريبية 🚧 | آراؤكم تهمنا للتطوير • تصميم: معاذ فرج';
+const ANNOUNCE_SPEED = 50; // سرعة الحركة بالبكسل في الثانية
+
+// يبني الشريط: عدد النسخ يكفي لملء عرض الشاشة، والمجموعة الثانية مطابقة للأولى،
+// فتكون الحركة مستمرة بلا فراغ ولا قفزة عند تكرار الدورة
+function buildAnnounce() {
+  const track = $('#announceTrack');
+  const vp = $('#announceViewport');
+  track.innerHTML = '<span>' + esc(ANNOUNCE_TEXT) + '</span>';
+  const w = track.firstElementChild.getBoundingClientRect().width || 1; // عرض النسخة الواحدة مع المسافة
+  const copies = Math.ceil(vp.clientWidth / w) + 1;
+  const group = `<div class="announce-group">${`<span>${esc(ANNOUNCE_TEXT)}</span>`.repeat(copies)}</div>`;
+  track.innerHTML = group + group.replace('class="announce-group"', 'class="announce-group" aria-hidden="true"');
+  track.style.animationDuration = `${(copies * w) / ANNOUNCE_SPEED}s`;
+}
+
 function initAnnounce() {
   const box = $('#announce');
+  buildAnnounce();
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildAnnounce, 200);
+  });
   // الإغلاق للجلسة الحالية فقط، ولا يُحفظ في التخزين، فيظهر الشريط من جديد عند فتح الموقع
   $('#announceClose').addEventListener('click', () => (box.hidden = true));
   // إيقاف الحركة مؤقتاً عند لمس الشريط على الجوال
