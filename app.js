@@ -604,6 +604,9 @@ function init() {
 }
 
 // إزالة شاشة البداية من الصفحة بعد انتهاء اختفائها (لا تنتظر البيانات)
-document.getElementById('splash')?.addEventListener('animationend', (e) => e.currentTarget.remove());
+// حدث animationend ينتقل من الأبناء (الشعار والعنوان) إلى الأب، لذلك نتحقق أن الحركة هي حركة الشاشة نفسها
+document.getElementById('splash')?.addEventListener('animationend', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.remove();
+});
 
 init();
