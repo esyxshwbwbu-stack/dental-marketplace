@@ -1,20 +1,26 @@
 {
-  "name": "سوق الطلاب - أدوات ومستلزمات الدراسة",
-  "short_name": "سوق الطلاب",
-  "description": "سوق طلابي لبيع وإعارة وتبادل أدوات ومستلزمات الدراسة الجامعية",
+  "name": "DentMarket - سوق الأسنان للمعمل والعيادة",
+  "short_name": "DentMarket",
+  "description": "كل ما يلزمك للمعمل والعيادة في مكان واحد",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f7fb",
+  "background_color": "#ffffff",
   "theme_color": "#1e3a5f",
   "icons": [
     {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

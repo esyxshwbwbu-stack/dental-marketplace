@@ -738,6 +738,69 @@ button {
   font-size: 48px;
 }
 
+/* ---------- شاشة البداية (Splash) ---------- */
+/* ظهور 1.2 ثانية ثم اختفاء ناعم خلال 0.4 ثانية، بدون انتظار أي بيانات */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  background: #ffffff;
+  text-align: center;
+  animation: splashOut 1.6s ease-in-out forwards;
+  pointer-events: none;
+}
+
+.splash-logo {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  animation: logoIn 0.6s ease-out both;
+}
+
+.splash-title {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--accent-d);
+  letter-spacing: 0.5px;
+  animation: logoIn 0.6s ease-out 0.15s both;
+}
+
+.splash-sub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+  animation: logoIn 0.6s ease-out 0.3s both;
+}
+
+@keyframes logoIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splashOut {
+  0%,
+  75% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* ---------- رسالة سريعة ---------- */
 .toast {
   position: fixed;

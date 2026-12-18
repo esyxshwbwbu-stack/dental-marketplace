@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a5f" />
-  <meta name="description" content="سوق طلابي لبيع وإعارة وتبادل أدوات ومستلزمات الدراسة الجامعية" />
-  <title>سوق الطلاب | أدوات ومستلزمات الدراسة</title>
+  <meta name="description" content="DentMarket: كل ما يلزمك للمعمل والعيادة في مكان واحد. بيع وإعارة وتبادل أدوات ومستلزمات طب الأسنان بين الطلاب." />
+  <title>DentMarket | سوق الأسنان</title>
 
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -17,12 +17,19 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- شاشة البداية: تعمل بـ CSS فقط ولا تنتظر Supabase -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <img src="logo.png" alt="" class="splash-logo" width="180" height="180" />
+    <h1 class="splash-title">DentMarket</h1>
+    <p class="splash-sub">كل ما يلزمك للمعمل والعيادة في مكان واحد</p>
+  </div>
+
   <header class="topbar">
     <div class="topbar-row">
-      <h1 class="brand"><span aria-hidden="true">🎓</span> سوق الطلاب</h1>
+      <h1 class="brand"><span aria-hidden="true">🦷</span> DentMarket</h1>
       <button id="installBtn" class="btn-sm" hidden>تثبيت التطبيق</button>
     </div>
-    <input id="search" class="search" type="search" placeholder="ابحث عن كتاب، أداة، ملزمة…" autocomplete="off" />
+    <input id="search" class="search" type="search" placeholder="ابحث عن أداة، مستلزم، كتاب…" autocomplete="off" />
   </header>
 
   <nav id="categoryChips" class="chips" aria-label="التصنيفات"></nav>

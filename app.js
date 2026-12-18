@@ -4,7 +4,7 @@
 
 // ===== إعدادات Supabase: عدّل هذين السطرين فقط =====
 const SUPABASE_URL = 'https://pqbdhdrzctpcdahzsypu.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxYmRoZHJ6Y3RwY2RhaHpzeXB1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjg3ODksImV4cCI6MjExMjkwNDc4OX0.22NsOxY15-3bcIFCM7ta6egZ1CW6BFjF98ZkHCGk4WM';
+const SUPABASE_ANON_KEY = 'sb_publishable_yqHp0-U6uGDP38PtQcBlqg_nnz5S2h1';
 // ====================================================
 
 const BUCKET = 'listing-images';
@@ -602,5 +602,8 @@ function init() {
   // تحميل الصفحة الأولى، ثم فتح الإعلان المذكور في الرابط إن وُجد
   loadPage().then(openFromUrl);
 }
+
+// إزالة شاشة البداية من الصفحة بعد انتهاء اختفائها (لا تنتظر البيانات)
+document.getElementById('splash')?.addEventListener('animationend', (e) => e.currentTarget.remove());
 
 init();
