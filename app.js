@@ -18,6 +18,10 @@ const COUNTRY_CODE = '970'; // لتحويل 05XXXXXXXX إلى صيغة واتس�
 const ADMIN_WHATSAPP = 'YOUR_PHONE_NUMBER';
 const ADMIN_MESSAGE = 'مرحباً معاذ، أود التواصل مع إدارة DentMarket بخصوص:';
 
+// روابط التواصل في الفوتر: استبدل الحسابات هنا
+const INSTAGRAM_URL = 'https://www.instagram.com/YOUR_ACCOUNT';
+const FACEBOOK_URL = 'https://www.facebook.com/YOUR_PAGE';
+
 const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'مستلزمات عامة', 'مطلوب'];
 const LISTING_TYPES = ['بيع', 'إعارة', 'مجاني', 'مطلوب'];
 const CONDITIONS = ['جديد', 'مستعمل - ممتاز', 'مستعمل - جيد'];
@@ -762,29 +766,16 @@ function initTheme() {
   });
 }
 
-const ANNOUNCE_TEXT = 'نسخة تجريبية 🚧 | آراؤكم تهمنا للتطوير • تصميم: معاذ فرج';
-// يبني الشريط بعدد ثابت من النسخ يكفي لملء أي شاشة (بدون قياس الأبعاد، لأن القياس يختلف على الهاتف)،
-// والمجموعة الثانية مطابقة للأولى، فتكون الحركة مستمرة بلا فراغ ولا قفزة
-function buildAnnounce() {
-  const copies = 6;
-  const group = `<div class="announce-group">${`<span>${esc(ANNOUNCE_TEXT)}</span>`.repeat(copies)}</div>`;
-  $('#announceTrack').innerHTML = group + group.replace('class="announce-group"', 'class="announce-group" aria-hidden="true"');
-}
-
-function initAnnounce() {
-  const box = $('#announce');
-  buildAnnounce();
-  // الإغلاق للجلسة الحالية فقط، ولا يُحفظ في التخزين، فيظهر الشريط من جديد عند فتح الموقع
-  $('#announceClose').addEventListener('click', () => (box.hidden = true));
-  // إيقاف الحركة مؤقتاً عند لمس الشريط على الجوال
-  box.addEventListener('touchstart', () => box.classList.add('paused'), { passive: true });
-  box.addEventListener('touchend', () => box.classList.remove('paused'));
-  box.addEventListener('touchcancel', () => box.classList.remove('paused'));
-}
-
 function initContactAdmin() {
   const a = $('#contactAdminBtn');
   a.href = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(ADMIN_MESSAGE)}`;
+}
+
+// روابط الفوتر: واتساب يستخدم رقم الإدارة نفسه، وإنستغرام وفيسبوك من الثوابت أعلاه
+function initFooter() {
+  $('#footerWa').href = `https://wa.me/${ADMIN_WHATSAPP}`;
+  $('#footerIg').href = INSTAGRAM_URL;
+  $('#footerFb').href = FACEBOOK_URL;
 }
 
 /* ---------- تثبيت التطبيق: بطاقة لطيفة + تلميح iOS ---------- */
@@ -851,8 +842,10 @@ function initInstall() {
 /* ---------- التهيئة ---------- */
 function init() {
   initTheme();
-  initAnnounce();
   initContactAdmin();
+  initFooter();
+  // نافذة الترحيب عند كل تحميل للصفحة
+  openModal('welcomeModal');
 
   if (SUPABASE_URL.includes('YOUR-')) {
     toast('⚠️ أضف إعدادات Supabase في أعلى ملف app.js', 6000);

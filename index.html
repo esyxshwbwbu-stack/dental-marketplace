@@ -31,21 +31,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
   </script>
 </head>
 <body>
-  <!-- شريط الإعلان العلوي -->
-  <div id="announce" class="announce">
-    <div id="announceViewport" class="announce-viewport">
-      <div id="announceTrack" class="announce-track"></div>
-    </div>
-    <button id="announceClose" class="announce-close" type="button" aria-label="إغلاق الشريط">×</button>
-  </div>
-
   <!-- شاشة البداية: تعمل بـ CSS فقط ولا تنتظر Supabase -->
   <div id="splash" class="splash" aria-hidden="true">
     <img src="logo.png" alt="" class="splash-logo" width="180" height="180" />
@@ -92,6 +84,16 @@
       <button id="loadMore" class="btn-ghost" hidden>عرض المزيد</button>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <p class="copy">DentMarket © 2026 • تصميم وتطوير: معاذ فرج</p>
+    <nav class="social" aria-label="روابط التواصل">
+      <!-- الروابط تُضبط من app.js (ثابتا ADMIN_WHATSAPP و INSTAGRAM_URL و FACEBOOK_URL) -->
+      <a id="footerWa" href="#" target="_blank" rel="noopener noreferrer">💬 واتساب</a>
+      <a id="footerIg" href="#" target="_blank" rel="noopener noreferrer">📸 إنستغرام</a>
+      <a id="footerFb" href="#" target="_blank" rel="noopener noreferrer">📘 فيسبوك</a>
+    </nav>
+  </footer>
 
   <button id="fab" class="fab" aria-label="أضف إعلاناً جديداً">+ أعلن</button>
 
@@ -221,6 +223,19 @@
     </div>
   </div>
 
+  <!-- نافذة الترحيب: تظهر عند كل فتح للصفحة، ولا تُحفظ حالة إغلاقها -->
+  <div id="welcomeModal" class="modal" hidden>
+    <div class="sheet welcome-sheet" role="dialog" aria-modal="true" aria-labelledby="welcomeHeading">
+      <div class="sheet-head">
+        <h2 id="welcomeHeading">مرحباً بكم في DentMarket 🦷</h2>
+        <button class="icon-btn" data-close="welcomeModal" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="welcome-text">الموقع في نسخته التجريبية 🚧 | آراؤكم ومقترحاتكم تهمنا للتطوير</p>
+      <p class="welcome-credit">تصميم وتطوير: معاذ فرج</p>
+      <button class="btn-teal" type="button" data-close="welcomeModal">فهمت / دخول للموقع</button>
+    </div>
+  </div>
+
   <!-- قواعد السوق -->
   <div id="rulesModal" class="modal" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rulesHeading">
@@ -268,6 +283,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=12" defer></script>
+  <script src="app.js?v=13" defer></script>
 </body>
 </html>
