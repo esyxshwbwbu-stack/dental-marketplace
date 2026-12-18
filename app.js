@@ -26,7 +26,7 @@ const STATUSES = ['متاح', 'محجوز', 'تم البيع'];
 const PRICE_TYPES = ['السعر ثابت', 'قابل للتفاوض'];
 // لا نطلب delete_code أبداً من المتصفح
 const PUBLIC_COLUMNS =
-  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at';
+  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -54,9 +54,17 @@ const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const formField = (name) => $('#listingForm').elements[name];
 
-function toast(msg, ms = 3000) {
+// نوع الإشعار: نجاح، تحذير (حذف)، أو خطأ. يُستنتج من النص إن لم يُحدَّد
+function detectToastType(msg) {
+  if (/حذف|🗑/.test(msg)) return 'warn';
+  if (/تعذّر|غير|خطأ|❌|أدخل|يجب|فشل|يمكن|⚠️/.test(msg)) return 'error';
+  return 'success';
+}
+
+function toast(msg, ms = 3000, type) {
   const t = $('#toast');
-  t.textContent = msg;
+  t.dataset.type = type || detectToastType(msg);
+  t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-x" aria-label="إغلاق">×</button>`;
   t.classList.add('show');
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => t.classList.remove('show'), ms);
@@ -158,6 +166,7 @@ function cardHTML(it) {
         <div class="price-row"><span class="price">${esc(priceText(it))}</span>${priceTypeBadge(it)}</div>
         <div class="meta-row">
           <span class="cond">${esc(it.condition)}</span>
+          <span class="views" aria-label="عدد المشاهدات">👁️ ${Number(it.views_count) || 0}</span>
           <time class="ago">${esc(timeAgo(it.created_at))}</time>
         </div>
       </div>
@@ -273,6 +282,7 @@ function openDetail(it) {
       <div><dt>الحالة</dt><dd>${esc(it.condition)}</dd></div>
       <div><dt>التصنيف</dt><dd>${esc(it.category)}</dd></div>
       <div><dt>نُشر</dt><dd>${esc(timeAgo(it.created_at))}</dd></div>
+      <div><dt>المشاهدات</dt><dd id="detailViews">${Number(it.views_count) || 0}</dd></div>
     </dl>
     ${it.description ? `<p class="desc">${esc(it.description).replace(/\n/g, '<br>')}</p>` : ''}
   `;
@@ -297,6 +307,24 @@ function openDetail(it) {
   openModal('detailModal');
   $('#detailModal .sheet').scrollTop = 0;
   loadSimilar(it);
+  countView(it);
+}
+
+// عداد المشاهدات: يُزاد مرة واحدة لكل إعلان في الجلسة الحالية
+async function countView(it) {
+  const key = 'viewed_' + it.id;
+  try {
+    if (sessionStorage.getItem(key) === '1') return;
+    sessionStorage.setItem(key, '1');
+  } catch (e) {}
+
+  const { data, error } = await sb.rpc('increment_views', { p_id: it.id });
+  if (error || typeof data !== 'number') return;
+
+  it.views_count = data;
+  const cardViews = document.querySelector(`.card[data-id="${CSS.escape(it.id)}"] .views`);
+  if (cardViews) cardViews.textContent = `👁️ ${data}`;
+  if (state.current?.id === it.id) $('#detailViews').textContent = data;
 }
 
 // فتح إعلان مباشرة من رابط يحتوي ?id=...
@@ -760,28 +788,29 @@ function initContactAdmin() {
 }
 
 /* ---------- تثبيت التطبيق: بطاقة لطيفة + تلميح iOS ---------- */
-const INSTALL_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000; // لا تُعاد البطاقة قبل 7 أيام من الإغلاق
+const INSTALL_KEY = 'dentmarket_pwa_prompt_dismissed'; // يُحفظ عند الإغلاق أو التثبيت، فلا تظهر البطاقة مجدداً
 
 function initInstall() {
   const card = $('#installCard');
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isMobile = window.matchMedia('(max-width: 640px)').matches || /android|iphone|ipad|ipod/i.test(navigator.userAgent);
   let deferred = null;
 
-  const snoozed = () => {
-    try {
-      return Date.now() - Number(localStorage.getItem('installDismissedAt') || 0) < INSTALL_SNOOZE_MS;
-    } catch (e) {
-      return false;
-    }
+  const done = () => {
+    try { return localStorage.getItem(INSTALL_KEY) === '1'; } catch (e) { return false; }
   };
+  const markDone = () => {
+    try { localStorage.setItem(INSTALL_KEY, '1'); } catch (e) {}
+  };
+  // تظهر البطاقة على الجوال فقط، وخارج وضع التطبيق المثبّت، ومرة واحدة فقط
   const showCard = () => {
-    if (!isStandalone && !snoozed()) card.hidden = false;
+    if (isMobile && !isStandalone && !done()) card.hidden = false;
   };
   const hideCard = () => (card.hidden = true);
   const dismissCard = () => {
     hideCard();
-    try { localStorage.setItem('installDismissedAt', String(Date.now())); } catch (e) {}
+    markDone();
   };
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -807,6 +836,7 @@ function initInstall() {
     deferred = null;
     $('#installBtn').hidden = true;
     hideCard();
+    markDone();
   };
   $('#installBtn').addEventListener('click', doInstall);
   $('#installNow').addEventListener('click', doInstall);
@@ -814,6 +844,7 @@ function initInstall() {
   window.addEventListener('appinstalled', () => {
     $('#installBtn').hidden = true;
     hideCard();
+    markDone();
   });
 }
 
@@ -942,6 +973,11 @@ function init() {
   $('#rulesBtn').addEventListener('click', () => openModal('rulesModal'));
   $('#rulesLink').addEventListener('click', () => openModal('rulesModal'));
   $('#reportBtn').addEventListener('click', reportListing);
+
+  // زر إغلاق الإشعار
+  $('#toast').addEventListener('click', (e) => {
+    if (e.target.closest('.toast-x')) $('#toast').classList.remove('show');
+  });
 
   // النقر على الإعلانات المشابهة يفتح تفاصيلها
   $('#detailBody').addEventListener('click', (e) => {
