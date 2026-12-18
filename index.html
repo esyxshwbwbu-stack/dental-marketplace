@@ -161,10 +161,19 @@
           <input name="price" type="number" min="0" step="0.5" inputmode="decimal" />
         </label>
 
-        <label class="field">
-          <span>رقم الواتساب *</span>
-          <input name="whatsapp_number" type="tel" inputmode="tel" placeholder="05XXXXXXXX" />
-        </label>
+        <div class="row">
+          <label class="field">
+            <span>كود الدولة *</span>
+            <select name="country_code">
+              <option value="970">+970 فلسطين</option>
+              <option value="972">+972 إسرائيل</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>رقم الواتساب *</span>
+            <input name="whatsapp_number" type="tel" inputmode="tel" placeholder="0599123456" />
+          </label>
+        </div>
 
         <label class="field">
           <span>صورة الأداة (اختياري)</span>

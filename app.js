@@ -14,7 +14,7 @@ const CURRENCY = '₪';
 const COUNTRY_CODE = '970'; // لتحويل 05XXXXXXXX إلى صيغة واتساب الدولية (عدّله حسب بلدك)
 
 // رقم الإدارة لزر "تواصل مع الإدارة": بالصيغة الدولية بدون + وبدون صفر بادئ، مثال: 970597123456
-const ADMIN_WHATSAPP = '970597059160';
+const ADMIN_WHATSAPP = 'YOUR_PHONE_NUMBER';
 const ADMIN_MESSAGE = 'مرحباً معاذ، أود التواصل مع إدارة DentMarket بخصوص:';
 
 const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'مستلزمات عامة', 'مطلوب'];
@@ -91,6 +91,17 @@ function toWaNumber(raw) {
   if (d.startsWith('00')) return d.slice(2);
   if (d.startsWith('0')) return COUNTRY_CODE + d.slice(1);
   return d;
+}
+
+// الأرقام المسموحة: تبدأ بـ 970 أو 972 ثم 9 أرقام. الرقم المحلي (05...) يُحوَّل تلقائياً إلى 970
+const ALLOWED_PHONE_RE = /^(970|972)\d{9}$/;
+// يكتب المعلن رقمه المحلي، والكود يُؤخذ من القائمة. إن كتب الكود نفسه يُقبل إذا كان مطابقاً للقائمة فقط
+function normalizePhone(code, raw) {
+  let d = String(raw).replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith(code)) d = d.slice(code.length);
+  else if (d.startsWith('0')) d = d.slice(1);
+  return code + d;
 }
 
 function fillSelect(el, items, allLabel = null) {
@@ -375,8 +386,13 @@ function openForm(item = null) {
 
   const img = $('#imgPreview');
   if (item) {
-    ['title', 'description', 'category', 'listing_type', 'condition', 'academic_year', 'price', 'whatsapp_number']
+    ['title', 'description', 'category', 'listing_type', 'condition', 'academic_year', 'price']
       .forEach((k) => (formField(k).value = item[k] ?? ''));
+    // تعبئة كود الدولة والرقم المحلي من الرقم المحفوظ (يدعم الأرقام القديمة التي تبدأ بـ 0)
+    const raw = String(item.whatsapp_number || '');
+    const pc = raw.startsWith('972') ? '972' : '970';
+    formField('country_code').value = pc;
+    formField('whatsapp_number').value = raw.startsWith(pc) ? raw.slice(pc.length) : raw.replace(/^0/, '');
     img.src = item.image_url || '';
     img.hidden = !item.image_url;
   } else {
@@ -398,14 +414,14 @@ function validateForm() {
   const title = formField('title').value.trim();
   const type = formField('listing_type').value;
   const price = formField('price').value;
-  const phone = formField('whatsapp_number').value.replace(/\D/g, '');
+  const phone = normalizePhone(formField('country_code').value, formField('whatsapp_number').value);
   const code = formField('delete_code').value.trim();
   const file = $('#imgInput').files[0];
 
   if (!state.editing && !formField('agree_rules').checked) return 'يجب الموافقة على قواعد السوق قبل النشر';
   if (title.length < 3) return 'العنوان يجب أن يكون 3 أحرف على الأقل';
   if (type === 'بيع' && (price === '' || Number(price) < 0)) return 'أدخل سعراً صحيحاً للبيع';
-  if (phone.length < 9 || phone.length > 15) return 'رقم الواتساب غير صحيح';
+  if (!ALLOWED_PHONE_RE.test(phone)) return 'رقم الواتساب غير صحيح: اختر كود الدولة الصحيح، واكتب الرقم المحلي (مثال: 0599123456)';
   if (!state.editing && code.length < 4) return 'كود الحذف يجب أن يكون 4 أحرف على الأقل';
   if (file && file.size > MAX_IMAGE_MB * 1024 * 1024) return `حجم الصورة يتجاوز ${MAX_IMAGE_MB} ميغابايت`;
   return null;
@@ -447,7 +463,7 @@ async function onSubmit(e) {
       condition: formField('condition').value,
       price: type === 'بيع' ? Number(formField('price').value || 0) : 0,
       academic_year: formField('academic_year').value,
-      whatsapp_number: formField('whatsapp_number').value.replace(/\D/g, ''),
+      whatsapp_number: normalizePhone(formField('country_code').value, formField('whatsapp_number').value),
       image_url: file ? await uploadImage(file) : (target?.image_url ?? null),
     };
 
