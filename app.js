@@ -3,8 +3,8 @@
    ========================================================== */
 
 // ===== إعدادات Supabase: عدّل هذين السطرين فقط =====
-const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+const SUPABASE_URL = 'https://pqbdhdrzctpcdahzsypu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_yqHp0-U6uGDP38PtQcBlqg_nnz5S2h1';
 // ====================================================
 
 const BUCKET = 'listing-images';
