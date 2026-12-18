@@ -752,7 +752,7 @@ button {
   padding: 24px;
   background: #ffffff;
   text-align: center;
-  animation: splashOut 1.6s ease-in-out forwards;
+  animation: splashOut 4.4s ease-in-out forwards;
   pointer-events: none;
 }
 
@@ -791,7 +791,7 @@ button {
 
 @keyframes splashOut {
   0%,
-  75% {
+  91% {
     opacity: 1;
     visibility: visible;
   }
