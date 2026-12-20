@@ -280,6 +280,24 @@
     </div>
   </div>
 
+  <!-- دخول الإدارة: نموذج حقيقي ليستطيع المتصفح ومدير كلمات المرور تعبئته تلقائياً -->
+  <div id="adminLoginModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adminLoginHeading">
+      <div class="sheet-head">
+        <h2 id="adminLoginHeading">دخول الإدارة</h2>
+        <button class="icon-btn" data-close="adminLoginModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="adminLoginForm" autocomplete="on">
+        <input type="text" name="username" value="admin" autocomplete="username" style="display:none" />
+        <label class="field">
+          <span>كلمة مرور الإدارة</span>
+          <input type="password" name="adminPassword" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn-teal">دخول</button>
+      </form>
+    </div>
+  </div>
+
   <!-- لوحة الإدارة: تظهر فقط عند فتح الرابط بـ ?admin=1 -->
   <div id="adminModal" class="modal" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adminHeading">
@@ -304,6 +322,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </body>
 </html>

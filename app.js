@@ -757,14 +757,28 @@ function initAdmin() {
   $('#adminBtn').addEventListener('click', openAdmin);
   $('#adminPendingOnly').addEventListener('change', loadAdminList);
   $('#adminList').addEventListener('click', adminAction);
+  $('#adminLoginForm').addEventListener('submit', onAdminLogin);
 }
 
 async function openAdmin() {
   if (!adminKey) {
-    const pw = window.prompt('كلمة مرور الإدارة:');
-    if (!pw) return;
-    adminKey = pw;
+    openModal('adminLoginModal');
+    $('#adminLoginForm').elements.adminPassword.focus();
+    return;
   }
+  openModal('adminModal');
+  await loadAdminList();
+}
+
+// تسجيل الدخول عبر نموذج حقيقي، فيعرض المتصفح "حفظ كلمة المرور" ويعبئها تلقائياً لاحقاً
+async function onAdminLogin(e) {
+  e.preventDefault();
+  const form = e.target;
+  const pw = form.elements.adminPassword.value;
+  if (!pw) return;
+  adminKey = pw;
+  form.elements.adminPassword.value = '';
+  $('#adminLoginModal').hidden = true;
   openModal('adminModal');
   await loadAdminList();
 }
