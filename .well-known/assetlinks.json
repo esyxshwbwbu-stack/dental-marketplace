@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.esyxshwbwbu_stack.twa",
+      "sha256_cert_fingerprints": [
+        "19:F9:40:70:47:A8:86:90:9C:45:00:B3:17:85:09:95:C2:09:45:DF:0F:74:3C:28:AE:87:CA:50:E3:C0:D5:EA"
+      ]
+    }
+  }
+]
