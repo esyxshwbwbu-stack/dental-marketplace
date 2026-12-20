@@ -1396,6 +1396,129 @@ a.btn-sm {
   text-decoration: none;
 }
 
+/* ---------- شاركني: الفئة وشريط الحصص والحجز ---------- */
+.gender {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e8f0fb;
+  color: #1e3a5f;
+  white-space: nowrap;
+}
+
+.gender[data-g="female"] {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+[data-theme="dark"] .gender {
+  background: #1d2f52;
+  color: #9db9ea;
+}
+
+[data-theme="dark"] .gender[data-g="female"] {
+  background: #3b2358;
+  color: #d8b4fe;
+}
+
+.group-block {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.group-block[data-state="last"] .progress-fill {
+  background: #f59e0b;
+}
+
+.group-block[data-state="full"] .progress-fill {
+  background: #6b8f7a;
+}
+
+.progress-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.last-slot {
+  display: inline-block;
+  color: #b54708;
+  animation: pulseSoft 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseSoft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.btn-reserve {
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.btn-reserve:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.group-field {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 12px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+
+.group-title {
+  font-weight: 700;
+}
+
+.gender-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gender-choice label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gender-choice input {
+  accent-color: var(--accent);
+}
+
 /* ---------- رسالة سريعة ---------- */
 .toast {
   position: fixed;

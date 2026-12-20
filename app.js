@@ -15,14 +15,16 @@ const CURRENCY = '₪';
 const COUNTRY_CODE = '970'; // لتحويل 05XXXXXXXX إلى صيغة واتساب الدولية (عدّله حسب بلدك)
 
 // رقم الإدارة لزر "تواصل مع الإدارة": بالصيغة الدولية بدون + وبدون صفر بادئ، مثال: 970597123456
-const ADMIN_WHATSAPP = 'https://api.whatsapp.com/send/?phone=972597059160&text&type=phone_number&app_absent=0&s=t';
+const ADMIN_WHATSAPP = 'YOUR_PHONE_NUMBER';
 const ADMIN_MESSAGE = 'مرحباً معاذ، أود التواصل مع إدارة DentMarket بخصوص:';
 
 // روابط التواصل في الفوتر: استبدل الحسابات هنا
-const INSTAGRAM_URL = 'https://www.instagram.com/moath.faraj?gwpx=MTVqbGZsN2JtYWx1OQ%3D%3D';
-const FACEBOOK_URL = 'https://www.facebook.com/m.adh.slah.aldyn.frj?rdid=mQhvTJz4mdv1qHGe&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1FoQ2PeQjG%2F#';
+const INSTAGRAM_URL = 'https://www.instagram.com/YOUR_ACCOUNT';
+const FACEBOOK_URL = 'https://www.facebook.com/YOUR_PAGE';
 
-const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'مستلزمات عامة', 'مطلوب'];
+const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'شاركني', 'مطلوب'];
+const GROUP_CATEGORY = 'شاركني'; // تصنيف الشراء الجماعي (له حصص وفئة طلاب/طالبات)
+const GENDERS = { male: 'للطلاب فقط 👨‍🎓', female: 'للطالبات فقط 👩‍🎓' };
 const LISTING_TYPES = ['بيع', 'إعارة', 'مجاني', 'مطلوب'];
 const CONDITIONS = ['جديد', 'مستعمل - ممتاز', 'مستعمل - جيد'];
 const YEARS = ['سنة أولى', 'سنة ثانية', 'سنة ثالثة', 'سنة رابعة', 'سنة خامسة', 'الكل'];
@@ -30,7 +32,7 @@ const STATUSES = ['متاح', 'محجوز', 'تم البيع'];
 const PRICE_TYPES = ['السعر ثابت', 'قابل للتفاوض'];
 // لا نطلب delete_code أبداً من المتصفح
 const PUBLIC_COLUMNS =
-  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count';
+  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count,target_gender,total_slots,reserved_slots';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -165,9 +167,11 @@ function cardHTML(it) {
           <span class="badge" data-type="${esc(it.listing_type)}">${esc(it.listing_type)}</span>
           ${it.academic_year ? `<span class="badge soft">${esc(it.academic_year)}</span>` : ''}
           ${reserved}
+          ${genderBadgeHTML(it)}
         </div>
         <h3 class="title">${esc(it.title)}</h3>
         <div class="price-row"><span class="price">${esc(priceText(it))}</span>${priceTypeBadge(it)}</div>
+        ${groupBlockHTML(it, false)}
         <div class="meta-row">
           <span class="cond">${esc(it.condition)}</span>
           <span class="views" aria-label="عدد المشاهدات">👁️ ${Number(it.views_count) || 0}</span>
@@ -279,9 +283,11 @@ function openDetail(it) {
       <span class="badge soft">${esc(it.category)}</span>
       ${it.academic_year ? `<span class="badge soft">${esc(it.academic_year)}</span>` : ''}
       ${statusBadgeHTML(it.status)}
+      ${genderBadgeHTML(it)}
     </div>
     <h3>${esc(it.title)}</h3>
     <div class="price-row big-row"><p class="price big">${esc(priceText(it))}</p>${priceTypeBadge(it)}</div>
+    ${groupBlockHTML(it, true)}
     <dl class="facts">
       <div><dt>الحالة</dt><dd>${esc(it.condition)}</dd></div>
       <div><dt>التصنيف</dt><dd>${esc(it.category)}</dd></div>
@@ -411,6 +417,52 @@ async function deleteListing() {
   toast('تم حذف الإعلان');
 }
 
+/* ---------- شاركني: الحصص والفئة والحجز ---------- */
+function isGroup(it) {
+  return it.category === GROUP_CATEGORY;
+}
+
+function slotsLeft(it) {
+  return Math.max(0, (it.total_slots || 0) - (it.reserved_slots || 0));
+}
+
+function genderBadgeHTML(it) {
+  if (!isGroup(it) || !GENDERS[it.target_gender]) return '';
+  return `<span class="gender" data-g="${esc(it.target_gender)}">${GENDERS[it.target_gender]}</span>`;
+}
+
+// شريط الحصص. الزر يظهر في التفاصيل فقط
+function groupBlockHTML(it, withButton) {
+  if (!isGroup(it) || !it.total_slots) return '';
+  const total = it.total_slots;
+  const reserved = it.reserved_slots || 0;
+  const left = slotsLeft(it);
+  const pct = Math.min(100, Math.round((reserved / total) * 100));
+  const stateKey = left === 0 ? 'full' : left === 1 ? 'last' : 'open';
+  const note = left === 0
+    ? ' · مكتملة ✅'
+    : left === 1 ? ' · <span class="last-slot">لحّق حالك، آخر حصة! 🔥</span>' : '';
+  const button = withButton
+    ? `<button type="button" id="reserveBtn" class="btn-reserve" ${left === 0 ? 'disabled' : ''}>تواصل مع المعلن للحجز</button>`
+    : '';
+  return `
+    <div class="group-block" data-state="${stateKey}">
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${reserved}">
+        <span class="progress-fill" style="width:${pct}%"></span>
+      </div>
+      <div class="progress-text">حُجز ${reserved} من ${total} حصص${note}</div>
+      ${button}
+    </div>`;
+}
+
+// الزر يفتح واتساب مع المعلن فقط، ولا يغيّر عدد الحصص.
+// المعلن هو الذي يزيد المحجوز من نموذج التعديل بعد الاتفاق مع الطالب.
+function contactForSlot(it) {
+  if (!it || slotsLeft(it) === 0) return;
+  const msg = `مرحباً، مهتم بحجز حصة في "${it.title}" على سوق الطلاب`;
+  window.open(`https://wa.me/${toWaNumber(it.whatsapp_number)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+}
+
 /* ---------- صور الإعلان والسعر ---------- */
 // قائمة صور الإعلان: الصور المتعددة أولاً، ثم الصورة القديمة إن وُجدت
 function galleryOf(it) {
@@ -522,6 +574,8 @@ function renderImagePreviews() {
 function togglePriceField() {
   $('#priceField').hidden = formField('listing_type').value !== 'بيع';
   $('#priceTypeField').hidden = $('#priceField').hidden;
+  $('#groupField').hidden = formField('category').value !== GROUP_CATEGORY;
+  $('#reservedField').hidden = !state.editing;
 }
 
 function openForm(item = null) {
@@ -539,6 +593,9 @@ function openForm(item = null) {
     ['title', 'description', 'category', 'listing_type', 'condition', 'academic_year', 'price']
       .forEach((k) => (formField(k).value = item[k] ?? ''));
     formField('price_type').value = item.price_type || 'السعر ثابت';
+    if (item.target_gender) formField('target_gender').value = item.target_gender;
+    formField('total_slots').value = item.total_slots ?? '';
+    formField('reserved_slots').value = item.reserved_slots ?? 0;
     // تعبئة كود الدولة والرقم المحلي من الرقم المحفوظ (يدعم الأرقام القديمة التي تبدأ بـ 0)
     const raw = String(item.whatsapp_number || '');
     const pc = raw.startsWith('972') ? '972' : '970';
@@ -568,6 +625,12 @@ function validateForm() {
   if (!state.editing && !formField('agree_rules').checked) return 'يجب الموافقة على قواعد السوق قبل النشر';
   if (title.length < 3) return 'العنوان يجب أن يكون 3 أحرف على الأقل';
   if (type === 'بيع' && (price === '' || Number(price) < 0)) return 'أدخل سعراً صحيحاً للبيع';
+  if (formField('category').value === GROUP_CATEGORY) {
+    if (!formField('target_gender').value) return 'اختر لمن هذه المشاركة (طلاب أو طالبات)';
+    const n = Number(formField('total_slots').value);
+    if (!Number.isInteger(n) || n < 2 || n > 50) return 'عدد الحصص يجب أن يكون بين 2 و 50';
+    if (state.editing && Number(formField('reserved_slots').value || 0) > n) return 'الحصص المحجوزة لا يمكن أن تتجاوز العدد الكلي';
+  }
   if (!ALLOWED_PHONE_RE.test(phone)) return 'رقم الواتساب غير صحيح: اختر كود الدولة الصحيح، واكتب الرقم المحلي (مثال: 0599123456)';
   if (!state.editing && code.length < 4) return 'كود الحذف يجب أن يكون 4 أحرف على الأقل';
   if (state.newFiles.some((f) => f.size > MAX_IMAGE_MB * 1024 * 1024)) return `حجم كل صورة يجب ألا يتجاوز ${MAX_IMAGE_MB} ميغابايت`;
@@ -605,6 +668,7 @@ async function onSubmit(e) {
     const uploaded = [];
     for (const f of state.newFiles) uploaded.push(await uploadImage(f));
     const images = [...state.keepImages, ...uploaded];
+    const isGroupForm = formField('category').value === GROUP_CATEGORY;
 
     const payload = {
       title: formField('title').value.trim(),
@@ -618,13 +682,16 @@ async function onSubmit(e) {
       whatsapp_number: normalizePhone(formField('country_code').value, formField('whatsapp_number').value),
       images,
       image_url: images[0] || null, // الصورة الأولى تبقى صورة البطاقة
+      // حقول شاركني (تُرسل فقط للتصنيف الجماعي)
+      target_gender: isGroupForm ? formField('target_gender').value : null,
+      total_slots: isGroupForm ? Number(formField('total_slots').value) : null,
     };
 
     if (target) {
       const { data: ok, error: rpcErr } = await sb.rpc('update_listing', {
         p_id: target.id,
         p_code: state.ownerCode,
-        p_data: payload,
+        p_data: { ...payload, reserved_slots: isGroupForm ? Number(formField('reserved_slots').value || 0) : 0 },
       });
       if (rpcErr || !ok) throw new Error(rpcErr?.message || 'تعذّر التعديل، تحقق من الكود');
 
@@ -918,6 +985,7 @@ function init() {
   $('#fab').addEventListener('click', () => openForm(null));
   $('#listingForm').addEventListener('submit', onSubmit);
   formField('listing_type').addEventListener('change', togglePriceField);
+  formField('category').addEventListener('change', togglePriceField);
   $('#imgInput').addEventListener('change', (e) => {
     const files = [...e.target.files];
     const room = MAX_IMAGES - state.keepImages.length - state.newFiles.length;
@@ -974,6 +1042,7 @@ function init() {
 
   // النقر على الإعلانات المشابهة يفتح تفاصيلها
   $('#detailBody').addEventListener('click', (e) => {
+    if (e.target.closest('#reserveBtn')) return contactForSlot(state.current);
     const sim = e.target.closest('[data-sim]');
     if (!sim) return;
     const it = state.similar.find((x) => x.id === sim.dataset.sim);

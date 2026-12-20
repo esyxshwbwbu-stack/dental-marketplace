@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -187,6 +187,23 @@
           <select name="price_type"></select>
         </label>
 
+        <!-- حقول شاركني: تظهر فقط عند اختيار تصنيف "شاركني" -->
+        <div id="groupField" class="group-field" hidden>
+          <span class="group-title">لمن هذه المشاركة؟ *</span>
+          <div class="gender-choice" role="radiogroup" aria-label="فئة المشاركة">
+            <label><input type="radio" name="target_gender" value="male" /> للطلاب فقط 👨‍🎓</label>
+            <label><input type="radio" name="target_gender" value="female" /> للطالبات فقط 👩‍🎓</label>
+          </div>
+          <label class="field">
+            <span>عدد الحصص الكلي *</span>
+            <input name="total_slots" type="number" min="2" max="50" inputmode="numeric" />
+          </label>
+          <label class="field" id="reservedField" hidden>
+            <span>الحصص المحجوزة حتى الآن</span>
+            <input name="reserved_slots" type="number" min="0" inputmode="numeric" />
+          </label>
+        </div>
+
         <div class="row">
           <label class="field">
             <span>كود الدولة *</span>
@@ -283,6 +300,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=13" defer></script>
+  <script src="app.js?v=15" defer></script>
 </body>
 </html>
