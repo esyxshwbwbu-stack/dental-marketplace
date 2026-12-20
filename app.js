@@ -77,6 +77,11 @@ function toast(msg, ms = 3000, type) {
 }
 
 function priceText(it) {
+  // شاركني: يعرض سعر الحصة المحسوب تلقائياً من السعر الكلي
+  if (isGroup(it) && it.listing_type === 'بيع' && it.total_slots) {
+    const per = Math.round((Number(it.price) / it.total_slots) * 100) / 100;
+    return `${per.toLocaleString('ar')} ${CURRENCY} للحصة`;
+  }
   switch (it.listing_type) {
     case 'بيع':
       return `${Number(it.price).toLocaleString('ar')} ${CURRENCY}`;
@@ -572,10 +577,23 @@ function renderImagePreviews() {
 
 /* ---------- نموذج النشر / التعديل ---------- */
 function togglePriceField() {
-  $('#priceField').hidden = formField('listing_type').value !== 'بيع';
-  $('#priceTypeField').hidden = $('#priceField').hidden;
-  $('#groupField').hidden = formField('category').value !== GROUP_CATEGORY;
+  const group = formField('category').value === GROUP_CATEGORY;
+  const sell = formField('listing_type').value === 'بيع';
+  $('#priceField').hidden = !sell;
+  $('#priceTypeField').hidden = !sell || group; // شاركني: لا يوجد "ثابت/تفاوض"
+  $('#slotPriceField').hidden = !(sell && group);
+  $('#groupField').hidden = !group;
   $('#reservedField').hidden = !state.editing;
+  updateSlotPrice();
+}
+
+// سعر الحصة = السعر الكلي ÷ عدد الحصص (يُحسب تلقائياً)
+function updateSlotPrice() {
+  const price = Number(formField('price').value);
+  const n = Number(formField('total_slots').value);
+  formField('slot_price').value = price && Number.isInteger(n) && n >= 2
+    ? String(Math.round((price / n) * 100) / 100)
+    : '';
 }
 
 function openForm(item = null) {
@@ -677,7 +695,7 @@ async function onSubmit(e) {
       listing_type: type,
       condition: formField('condition').value,
       price: type === 'بيع' ? Number(formField('price').value || 0) : 0,
-      price_type: type === 'بيع' ? formField('price_type').value : null,
+      price_type: type === 'بيع' && !isGroupForm ? formField('price_type').value : null,
       academic_year: formField('academic_year').value,
       whatsapp_number: normalizePhone(formField('country_code').value, formField('whatsapp_number').value),
       images,
@@ -986,6 +1004,8 @@ function init() {
   $('#listingForm').addEventListener('submit', onSubmit);
   formField('listing_type').addEventListener('change', togglePriceField);
   formField('category').addEventListener('change', togglePriceField);
+  formField('price').addEventListener('input', updateSlotPrice);
+  formField('total_slots').addEventListener('input', updateSlotPrice);
   $('#imgInput').addEventListener('change', (e) => {
     const files = [...e.target.files];
     const room = MAX_IMAGES - state.keepImages.length - state.newFiles.length;

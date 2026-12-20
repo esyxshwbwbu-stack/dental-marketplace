@@ -202,6 +202,10 @@
           <span>نوع السعر</span>
           <select name="price_type"></select>
         </label>
+        <label class="field" id="slotPriceField" hidden>
+          <span>سعر الحصة (يُحسب تلقائياً) ₪</span>
+          <input name="slot_price" type="text" readonly />
+        </label>
 
 
         <div class="row">
@@ -300,6 +304,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=15" defer></script>
+  <script src="app.js?v=16" defer></script>
 </body>
 </html>
