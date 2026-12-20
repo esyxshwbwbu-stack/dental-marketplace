@@ -165,6 +165,22 @@
             <select name="listing_type"></select>
           </label>
         </div>
+        <!-- حقول شاركني: تظهر فقط عند اختيار تصنيف "شاركني" -->
+        <div id="groupField" class="group-field" hidden>
+          <span class="group-title">لمن هذه المشاركة؟ *</span>
+          <div class="gender-choice" role="radiogroup" aria-label="فئة المشاركة">
+            <label><input type="radio" name="target_gender" value="male" /> للطلاب فقط 👨‍🎓</label>
+            <label><input type="radio" name="target_gender" value="female" /> للطالبات فقط 👩‍🎓</label>
+          </div>
+          <label class="field">
+            <span>عدد الحصص الكلي *</span>
+            <input name="total_slots" type="number" min="2" max="50" inputmode="numeric" />
+          </label>
+          <label class="field" id="reservedField" hidden>
+            <span>الحصص المحجوزة حتى الآن</span>
+            <input name="reserved_slots" type="number" min="0" inputmode="numeric" />
+          </label>
+        </div>
 
         <div class="row">
           <label class="field">
@@ -187,22 +203,6 @@
           <select name="price_type"></select>
         </label>
 
-        <!-- حقول شاركني: تظهر فقط عند اختيار تصنيف "شاركني" -->
-        <div id="groupField" class="group-field" hidden>
-          <span class="group-title">لمن هذه المشاركة؟ *</span>
-          <div class="gender-choice" role="radiogroup" aria-label="فئة المشاركة">
-            <label><input type="radio" name="target_gender" value="male" /> للطلاب فقط 👨‍🎓</label>
-            <label><input type="radio" name="target_gender" value="female" /> للطالبات فقط 👩‍🎓</label>
-          </div>
-          <label class="field">
-            <span>عدد الحصص الكلي *</span>
-            <input name="total_slots" type="number" min="2" max="50" inputmode="numeric" />
-          </label>
-          <label class="field" id="reservedField" hidden>
-            <span>الحصص المحجوزة حتى الآن</span>
-            <input name="reserved_slots" type="number" min="0" inputmode="numeric" />
-          </label>
-        </div>
 
         <div class="row">
           <label class="field">
