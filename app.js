@@ -148,8 +148,42 @@ function closeModal(id) {
 }
 
 /* ---------- عرض الإعلانات ---------- */
+/* ---------- المفضلة (تُحفظ في المتصفح فقط) ---------- */
+const FAV_KEY = 'dm_favs';
+
+function getFavs() {
+  try {
+    const list = JSON.parse(localStorage.getItem(FAV_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+// يضيف الإعلان إلى المفضلة أو يحذفه، ويرجع true إن أصبح محفوظاً
+function toggleFav(id) {
+  const favs = getFavs();
+  const next = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id];
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify(next));
+  } catch (err) {
+    toast('تعذّر حفظ المفضلة على هذا المتصفح', 3000, 'error');
+  }
+  return next.includes(id);
+}
+
+function setFavLook(btn, on) {
+  btn.textContent = on ? '♥' : '♡';
+  btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-label', on ? 'إزالة من المفضلة' : 'حفظ في المفضلة');
+}
+
+function syncDetailFav() {
+  if (state.current) setFavLook($('#favBtn'), getFavs().includes(state.current.id));
+}
+
 function renderChips() {
-  const cats = [['all', 'الكل'], ...CATEGORIES.map((c) => [c, c])];
+  const cats = [['all', 'الكل'], ...CATEGORIES.map((c) => [c, c]), ['fav', '♥ المفضلة']];
   $('#categoryChips').innerHTML = cats
     .map(([v, label]) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="${state.category === v}">${esc(label)}</button>`)
     .join('');
@@ -166,6 +200,7 @@ function cardHTML(it) {
       <div class="thumb">
         ${img}${sold}
         <button class="mini-share" data-share="${esc(it.id)}" aria-label="مشاركة الإعلان" title="مشاركة">🔗</button>
+        <button class="mini-fav" data-fav="${esc(it.id)}" aria-pressed="${getFavs().includes(it.id)}" aria-label="${getFavs().includes(it.id) ? 'إزالة من المفضلة' : 'حفظ في المفضلة'}" title="المفضلة">${getFavs().includes(it.id) ? '♥' : '♡'}</button>
       </div>
       <div class="body">
         <div class="badges">
@@ -202,7 +237,13 @@ async function loadPage() {
   $('#loadMore').disabled = true;
 
   let q = sb.from('listings').select(PUBLIC_COLUMNS, { count: 'exact' });
-  if (state.category !== 'all') q = q.eq('category', state.category);
+  if (state.category === 'fav') {
+    // عرض المفضلة: نطلب الإعلانات المحفوظة فقط (وإن لم يوجد شيء نطلب معرفاً وهمياً فتعود قائمة فارغة)
+    const favs = getFavs();
+    q = q.in('id', favs.length ? favs : ['00000000-0000-0000-0000-000000000000']);
+  } else if (state.category !== 'all') {
+    q = q.eq('category', state.category);
+  }
   if (state.type !== 'all') q = q.eq('listing_type', state.type);
   if (state.year !== 'all') q = q.in('academic_year', [state.year, 'الكل']);
 
@@ -280,6 +321,7 @@ function renderStatusButtons() {
 function openDetail(it) {
   state.current = it;
   state.ownerCode = null;
+  syncDetailFav();
 
   $('#detailBody').innerHTML = `
     ${galleryHTML(it)}
@@ -1044,6 +1086,14 @@ function init() {
 
   // البطاقات وزر المشاركة الصغير
   $('#grid').addEventListener('click', (e) => {
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) {
+      e.stopPropagation();
+      const on = toggleFav(favBtn.dataset.fav);
+      setFavLook(favBtn, on);
+      if (!on && state.category === 'fav') reload(); // إزالة من عرض المفضلة نفسه
+      return;
+    }
     const shareBtn = e.target.closest('[data-share]');
     if (shareBtn) {
       e.stopPropagation();
@@ -1091,6 +1141,12 @@ function init() {
 
   // مشاركة الإعلان من نافذة التفاصيل
   $('#shareBtn').addEventListener('click', () => state.current && shareListing(state.current));
+  $('#favBtn').addEventListener('click', () => {
+    if (!state.current) return;
+    const on = toggleFav(state.current.id);
+    syncDetailFav();
+    if (!on && state.category === 'fav') reload();
+  });
 
   // أزرار صاحب الإعلان
   $('#ownerVerify').addEventListener('click', verifyOwner);
