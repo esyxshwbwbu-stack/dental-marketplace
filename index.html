@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -322,6 +322,12 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=17" defer></script>
+  <script src="app.js?v=19" defer></script>
+  <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
+  <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
+    <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>
+    <button id="salatMute" class="salat-btn" type="button" aria-label="كتم الصوت">🔔</button>
+    <button id="salatClose" class="salat-btn" type="button" aria-label="إغلاق">×</button>
+  </div>
 </body>
 </html>

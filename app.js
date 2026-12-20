@@ -939,6 +939,58 @@ function initInstall() {
 }
 
 /* ---------- التهيئة ---------- */
+/* ---------- إشعار الصلاة على النبي ﷺ (بعد 60 ثانية، مرة واحدة في الجلسة) ---------- */
+let salatMuted = false;
+let salatAudio = null;
+
+// نغمة قصيرة وهادئة. كل خطوة داخل try/catch حتى لا يتعطل الإشعار لو منع المتصفح الصوت
+function playSalatTone() {
+  if (salatMuted) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    salatAudio = salatAudio || new Ctx();
+    if (salatAudio.state === 'suspended') salatAudio.resume().catch(() => {});
+    const t = salatAudio.currentTime;
+    const osc = salatAudio.createOscillator();
+    const gain = salatAudio.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.setValueAtTime(660, t + 0.18);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    osc.connect(gain).connect(salatAudio.destination);
+    osc.start(t);
+    osc.stop(t + 0.65);
+  } catch (err) {
+    // تجاهل: الإشعار يبقى ظاهراً حتى بدون صوت
+  }
+}
+
+function showSalatToast() {
+  try {
+    if (sessionStorage.getItem('salat_shown')) return;
+    sessionStorage.setItem('salat_shown', '1');
+  } catch (err) {
+    // إن تعذّر التخزين نكمل بدون منع التكرار
+  }
+  $('#salatToast').hidden = false;
+  playSalatTone();
+  setTimeout(() => { $('#salatToast').hidden = true; }, 3000); // يختفي تلقائياً بعد 3 ثواني
+}
+
+function initSalat() {
+  $('#salatMute').addEventListener('click', () => {
+    salatMuted = !salatMuted;
+    const btn = $('#salatMute');
+    btn.textContent = salatMuted ? '🔕' : '🔔';
+    btn.setAttribute('aria-label', salatMuted ? 'تفعيل الصوت' : 'كتم الصوت');
+  });
+  $('#salatClose').addEventListener('click', () => { $('#salatToast').hidden = true; });
+  setTimeout(showSalatToast, 60000);
+}
+
 function init() {
   initTheme();
   initContactAdmin();
@@ -1085,6 +1137,7 @@ function init() {
 
   // تثبيت التطبيق كـ PWA
   initInstall();
+  initSalat();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
