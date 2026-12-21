@@ -2,15 +2,16 @@
    سوق الطلاب - تصميم Mobile-First (RTL)
    ========================================================== */
 
+/* ثيم الشباب (الافتراضي): كحلي + تيل */
 :root {
-  --primary: #1e3a5f;
-  --primary-2: #2b5282;
-  --head-1: #1e3a5f;
-  --head-2: #2b5282;
+  --primary: #173f5f;
+  --primary-2: #1f5577;
+  --head-1: #173f5f;
+  --head-2: #1f5577;
   --surface: #ffffff;
   --input-bg: #ffffff;
-  --accent: #0f9d9a;
-  --accent-d: #0b7d7b;
+  --accent: #0d9488;
+  --accent-d: #0b7a70;
   --bg: #f4f7fb;
   --card: #ffffff;
   --text: #1d2939;
@@ -942,6 +943,20 @@ a.btn-sm {
   color: var(--danger);
   font-weight: 700;
   font-size: 13px;
+}
+
+/* ---------- ثيم البنات: بنفسجي طبي هادئ مع وردي للتفاعل ---------- */
+[data-palette="girls"] {
+  --primary: #5e3a6e;
+  --primary-2: #7a4f8e;
+  --head-1: #5e3a6e;
+  --head-2: #8a5c9e;
+  --accent: #b8456f;
+  --accent-d: #9c3459;
+  --bg: #fbf6fa;
+  --text: #2d1f33;
+  --muted: #7a6a80;
+  --line: #ecdfe8;
 }
 
 /* ---------- الوضع الداكن ---------- */

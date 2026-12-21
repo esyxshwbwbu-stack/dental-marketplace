@@ -31,10 +31,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    try { if (localStorage.getItem('palette') === 'girls') document.documentElement.setAttribute('data-palette', 'girls'); } catch (e) {}
   </script>
 </head>
 <body>
@@ -51,6 +52,7 @@
       <div class="top-actions">
         <button id="rulesBtn" class="btn-sm" type="button">📜 القواعد</button>
         <a id="contactAdminBtn" class="btn-sm" target="_blank" rel="noopener">💬 تواصل مع الإدارة</a>
+        <button id="paletteBtn" class="btn-sm" type="button" aria-label="تبديل ثيم الألوان">👦 طالب</button>
         <button id="themeBtn" class="btn-sm" type="button" aria-label="تبديل الوضع الفاتح والداكن">🌙</button>
         <button id="adminBtn" class="btn-sm" type="button" hidden>🛠️ الإدارة</button>
         <button id="installBtn" class="btn-sm" hidden>تثبيت التطبيق</button>
@@ -323,7 +325,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=20" defer></script>
+  <script src="app.js?v=21" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

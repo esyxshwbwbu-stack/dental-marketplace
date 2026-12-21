@@ -895,7 +895,32 @@ function applyTheme(dark) {
   if (dark) document.documentElement.setAttribute('data-theme', 'dark');
   else document.documentElement.removeAttribute('data-theme');
   $('#themeBtn').textContent = dark ? '☀️' : '🌙';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1320' : '#1e3a5f';
+  updateThemeColor();
+}
+
+// لون شريط الحالة في الجوال يتبع الثيم الحالي
+function updateThemeColor() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const girls = document.documentElement.getAttribute('data-palette') === 'girls';
+  const color = dark ? '#0b1320' : girls ? '#5e3a6e' : '#173f5f';
+  document.querySelector('meta[name="theme-color"]').content = color;
+}
+
+// ثيم الألوان: شبابي (كحلي/تيل) أو بناتي (بنفسجي/وردي)
+function applyPalette(girls) {
+  if (girls) document.documentElement.setAttribute('data-palette', 'girls');
+  else document.documentElement.removeAttribute('data-palette');
+  $('#paletteBtn').textContent = girls ? '👧 طالبة' : '👦 طالب';
+  updateThemeColor();
+}
+
+function initPalette() {
+  applyPalette(document.documentElement.getAttribute('data-palette') === 'girls');
+  $('#paletteBtn').addEventListener('click', () => {
+    const girls = document.documentElement.getAttribute('data-palette') !== 'girls';
+    applyPalette(girls);
+    try { localStorage.setItem('palette', girls ? 'girls' : 'boys'); } catch (e) {}
+  });
 }
 
 function initTheme() {
@@ -1035,6 +1060,7 @@ function initSalat() {
 
 function init() {
   initTheme();
+  initPalette();
   initContactAdmin();
   initFooter();
   // نافذة الترحيب عند كل تحميل للصفحة
