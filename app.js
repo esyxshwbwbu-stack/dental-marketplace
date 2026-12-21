@@ -15,12 +15,12 @@ const CURRENCY = '₪';
 const COUNTRY_CODE = '970'; // لتحويل 05XXXXXXXX إلى صيغة واتساب الدولية (عدّله حسب بلدك)
 
 // رقم الإدارة لزر "تواصل مع الإدارة": بالصيغة الدولية بدون + وبدون صفر بادئ، مثال: 970597123456
-const ADMIN_WHATSAPP = 'YOUR_PHONE_NUMBER';
+const ADMIN_WHATSAPP = '972597059160';
 const ADMIN_MESSAGE = 'مرحباً معاذ، أود التواصل مع إدارة DentMarket بخصوص:';
 
 // روابط التواصل في الفوتر: استبدل الحسابات هنا
-const INSTAGRAM_URL = 'https://www.instagram.com/YOUR_ACCOUNT';
-const FACEBOOK_URL = 'https://www.facebook.com/YOUR_PAGE';
+const INSTAGRAM_URL = 'https://www.instagram.com/moath.faraj/';
+const FACEBOOK_URL = 'https://www.facebook.com/share/1CURCqnGap/';
 
 const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'شاركني', 'مطلوب'];
 const GROUP_CATEGORY = 'شاركني'; // تصنيف الشراء الجماعي (له حصص وفئة طلاب/طالبات)
