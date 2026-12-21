@@ -862,6 +862,7 @@ async function loadAdminList() {
   list.innerHTML = data.length
     ? data.map(adminRowHTML).join('')
     : '<p class="muted center">لا توجد إعلانات.</p>';
+  loadFeedbackList();
 }
 
 async function adminAction(e) {
@@ -888,6 +889,78 @@ async function adminAction(e) {
   toast('تم التنفيذ ✅');
   await loadAdminList();
   reload(); // تحديث الصفحة العامة
+}
+
+/* ---------- آراء الطلاب ---------- */
+const FEEDBACK_MAX = 500;
+
+function initFeedback() {
+  const form = $('#feedbackForm');
+  const msg = form.elements.message;
+  const count = $('#feedbackCount');
+
+  msg.addEventListener('input', () => { count.textContent = msg.value.length; });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = form.elements.name.value.trim();
+    const message = msg.value.trim();
+    if (name.length < 2) return toast('الاسم مطلوب (حرفان على الأقل)');
+    if (message.length < 3) return toast('اكتب رأيك (3 أحرف على الأقل)');
+    if (message.length > FEEDBACK_MAX) return toast(`الرأي أطول من ${FEEDBACK_MAX} حرف`);
+
+    const btn = $('#feedbackSubmit');
+    btn.disabled = true;
+    const { error } = await sb.from('feedback').insert({ name, message });
+    btn.disabled = false;
+    if (error) return toast('تعذّر إرسال الرأي، حاول مرة أخرى');
+
+    form.reset();
+    count.textContent = '0';
+    toast('شكراً لرأيك ✅');
+  });
+
+  $('#feedbackAdminList').addEventListener('click', adminFeedbackAction);
+}
+
+function feedbackRowHTML(f) {
+  const date = new Date(f.created_at).toLocaleString('ar', { dateStyle: 'short', timeStyle: 'short' });
+  return `
+    <div class="admin-row feedback-row" data-id="${esc(f.id)}">
+      <div class="admin-info">
+        <strong>${esc(f.name)}</strong>
+        <small>${esc(date)}</small>
+        <p class="feedback-text">${esc(f.message)}</p>
+      </div>
+      <div class="admin-actions">
+        <button type="button" class="danger" data-act="delete-feedback">حذف</button>
+      </div>
+    </div>`;
+}
+
+async function loadFeedbackList() {
+  const list = $('#feedbackAdminList');
+  if (!adminKey) { list.innerHTML = ''; return; }
+  list.innerHTML = '<p class="muted center">جاري التحميل…</p>';
+  const { data, error } = await sb.rpc('admin_list_feedback', { p_key: adminKey });
+  if (error) {
+    list.innerHTML = '';
+    return toast('تعذّر تحميل الآراء: ' + error.message);
+  }
+  list.innerHTML = data.length
+    ? data.map(feedbackRowHTML).join('')
+    : '<p class="muted center">لا توجد آراء بعد.</p>';
+}
+
+async function adminFeedbackAction(e) {
+  const btn = e.target.closest('[data-act="delete-feedback"]');
+  if (!btn) return;
+  if (!confirm('حذف هذا الرأي نهائياً؟')) return;
+  const id = btn.closest('.feedback-row').dataset.id;
+  const { data, error } = await sb.rpc('admin_delete_feedback', { p_key: adminKey, p_id: id });
+  if (error || !data) return toast('تعذّر الحذف' + (error ? ': ' + error.message : ''));
+  toast('تم الحذف 🗑️');
+  loadFeedbackList();
 }
 
 /* ---------- الوضع الداكن / شريط الإعلان / تواصل الإدارة ---------- */
@@ -1061,6 +1134,7 @@ function initSalat() {
 function init() {
   initTheme();
   initPalette();
+  initFeedback();
   initContactAdmin();
   initFooter();
   // نافذة الترحيب عند كل تحميل للصفحة

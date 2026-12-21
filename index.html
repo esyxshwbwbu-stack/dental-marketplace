@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=17" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -95,6 +95,21 @@
       <a id="footerIg" href="#" target="_blank" rel="noopener noreferrer">📸 إنستغرام</a>
       <a id="footerFb" href="#" target="_blank" rel="noopener noreferrer">📘 فيسبوك</a>
     </nav>
+    <section class="feedback" aria-labelledby="feedbackHeading">
+      <h2 id="feedbackHeading">📝 شاركنا رأيك في التطبيق</h2>
+      <form id="feedbackForm" class="feedback-form" novalidate>
+        <label>
+          الاسم <span class="req">*</span>
+          <input name="name" type="text" maxlength="60" required placeholder="اسمك" autocomplete="name" />
+        </label>
+        <label>
+          رأيك <span class="req">*</span>
+          <textarea name="message" rows="4" maxlength="500" required placeholder="اكتب رأيك أو اقتراحك…"></textarea>
+          <small class="count"><span id="feedbackCount">0</span> / 500</small>
+        </label>
+        <button type="submit" class="btn-primary" id="feedbackSubmit">إرسال الرأي</button>
+      </form>
+    </section>
   </footer>
 
   <button id="fab" class="fab" aria-label="أضف إعلاناً جديداً">+ أعلن</button>
@@ -310,6 +325,8 @@
       </div>
       <label class="admin-filter"><input type="checkbox" id="adminPendingOnly" /> بانتظار الموافقة فقط</label>
       <div id="adminList" class="admin-list"></div>
+      <h3 class="admin-sub">آراء الطلاب</h3>
+      <div id="feedbackAdminList" class="admin-list"></div>
     </div>
   </div>
 
@@ -325,7 +342,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=21" defer></script>
+  <script src="app.js?v=22" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

@@ -1664,3 +1664,63 @@ a.btn-sm {
   color: var(--muted);
   white-space: nowrap;
 }
+
+/* ---------- آراء الطلاب ---------- */
+.feedback {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.feedback h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--primary);
+}
+.feedback-form label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.feedback-form input,
+.feedback-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+.feedback-form textarea {
+  resize: vertical;
+}
+.feedback-form .req {
+  color: var(--danger);
+}
+.feedback-form .count {
+  display: block;
+  text-align: left;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 4px;
+}
+.feedback-form button {
+  width: 100%;
+}
+.admin-sub {
+  margin: 18px 0 8px;
+  font-size: 16px;
+  color: var(--primary);
+}
+.feedback-text {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
