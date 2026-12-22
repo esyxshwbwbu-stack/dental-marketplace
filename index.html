@@ -195,6 +195,13 @@
             <label><input type="radio" name="target_gender" value="female" /> للطالبات فقط 👩‍🎓</label>
           </div>
           <label class="field">
+            <span>الشعبة *</span>
+            <select name="section">
+              <option value="">اختر الشعبة</option>
+              <option value="A">الشعبة A</option><option value="B">الشعبة B</option><option value="C">الشعبة C</option><option value="D">الشعبة D</option><option value="E">الشعبة E</option><option value="F">الشعبة F</option>
+            </select>
+          </label>
+          <label class="field">
             <span>عدد الحصص الكلي *</span>
             <input name="total_slots" type="number" min="2" max="50" inputmode="numeric" />
           </label>
@@ -364,7 +371,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=23" defer></script>
+  <script src="app.js?v=24" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

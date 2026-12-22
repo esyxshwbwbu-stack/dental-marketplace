@@ -23,6 +23,7 @@ const INSTAGRAM_URL = 'https://www.instagram.com/moath.faraj/';
 const FACEBOOK_URL = 'https://www.facebook.com/share/1CURCqnGap/';
 
 const CATEGORIES = ['أدوات معمل', 'كتب وملازم', 'شاركني', 'مطلوب'];
+const SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F']; // شعب شاركني
 const GROUP_CATEGORY = 'شاركني'; // تصنيف الشراء الجماعي (له حصص وفئة طلاب/طالبات)
 const GENDERS = { male: 'للطلاب فقط 👨‍🎓', female: 'للطالبات فقط 👩‍🎓' };
 const LISTING_TYPES = ['بيع', 'إعارة', 'مجاني', 'مطلوب'];
@@ -32,7 +33,7 @@ const STATUSES = ['متاح', 'محجوز', 'تم البيع'];
 const PRICE_TYPES = ['السعر ثابت', 'قابل للتفاوض'];
 // لا نطلب delete_code أبداً من المتصفح
 const PUBLIC_COLUMNS =
-  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count,target_gender,total_slots,reserved_slots';
+  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count,target_gender,total_slots,reserved_slots,section';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -516,8 +517,12 @@ function slotsLeft(it) {
 }
 
 function genderBadgeHTML(it) {
-  if (!isGroup(it) || !GENDERS[it.target_gender]) return '';
-  return `<span class="gender" data-g="${esc(it.target_gender)}">${GENDERS[it.target_gender]}</span>`;
+  if (!isGroup(it)) return '';
+  const gender = GENDERS[it.target_gender]
+    ? `<span class="gender" data-g="${esc(it.target_gender)}">${GENDERS[it.target_gender]}</span>` : '';
+  const section = SECTIONS.includes(it.section)
+    ? `<span class="gender section-badge">الشعبة ${esc(it.section)}</span>` : '';
+  return gender + section;
 }
 
 // شريط الحصص. الزر يظهر في التفاصيل فقط
@@ -696,6 +701,7 @@ function openForm(item = null) {
       .forEach((k) => (formField(k).value = item[k] ?? ''));
     formField('price_type').value = item.price_type || 'السعر ثابت';
     if (item.target_gender) formField('target_gender').value = item.target_gender;
+    formField('section').value = item.section || '';
     formField('total_slots').value = item.total_slots ?? '';
     formField('reserved_slots').value = item.reserved_slots ?? 0;
     // تعبئة كود الدولة والرقم المحلي من الرقم المحفوظ (يدعم الأرقام القديمة التي تبدأ بـ 0)
@@ -729,6 +735,7 @@ function validateForm() {
   if (type === 'بيع' && (price === '' || Number(price) < 0)) return 'أدخل سعراً صحيحاً للبيع';
   if (formField('category').value === GROUP_CATEGORY) {
     if (!formField('target_gender').value) return 'اختر لمن هذه المشاركة (طلاب أو طالبات)';
+    if (!SECTIONS.includes(formField('section').value)) return 'اختر الشعبة (A أو B أو C أو D أو E أو F)';
     const n = Number(formField('total_slots').value);
     if (!Number.isInteger(n) || n < 2 || n > 50) return 'عدد الحصص يجب أن يكون بين 2 و 50';
     if (state.editing && Number(formField('reserved_slots').value || 0) > n) return 'الحصص المحجوزة لا يمكن أن تتجاوز العدد الكلي';
@@ -786,6 +793,7 @@ async function onSubmit(e) {
       image_url: images[0] || null, // الصورة الأولى تبقى صورة البطاقة
       // حقول شاركني (تُرسل فقط للتصنيف الجماعي)
       target_gender: isGroupForm ? formField('target_gender').value : null,
+      section: isGroupForm ? formField('section').value : null,
       total_slots: isGroupForm ? Number(formField('total_slots').value) : null,
     };
 
