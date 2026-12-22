@@ -164,6 +164,17 @@ const BOOK_SUBJECTS = [
       { title: 'الفصل 8: الشموع (شرائح)', url: 'https://drive.google.com/file/d/1NnLMNx9XDqPzDtHH9AaXUL1Vj60po69m/view' },
     ],
   },
+  {
+    name: 'Oral Histology',
+    files: [
+      { title: 'Odontogenesis', url: 'https://drive.google.com/file/d/1Ksea5dQRNz9Fx4H1ebvrtNB1wDaiSOOq/view' },
+      { title: 'Enamel', url: 'https://drive.google.com/file/d/1WxSQwIt7xq7vQBLAjD54BOFeh4Wn2SzP/view' },
+      { title: 'Dentin', url: 'https://drive.google.com/file/d/1MoeqsljHCB-L-cOmoYtkRHK7QVpJDzs5/view' },
+      { title: 'Cementum', url: 'https://drive.google.com/file/d/1BkvVSbGxR1K65aK68bh8213ACCeff_ka/view' },
+      { title: 'Dental Pulp', url: 'https://drive.google.com/file/d/111epRpYrwJIOSp3dCZf9wwXyigIgyJb3/view' },
+      { title: 'Periodontal Ligament (PDL)', url: 'https://drive.google.com/file/d/1HOGbnwjOIcbInGUlGZd8UHNfSsKB_OO_/view' },
+    ],
+  },
   { name: 'Head and Neck Anatomy', files: [] },
   { name: 'General Histology', files: [] },
 ];
