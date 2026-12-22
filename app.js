@@ -195,7 +195,25 @@ const BOOK_SUBJECTS = [
       { title: 'تشريح 15', url: 'https://drive.google.com/file/d/1GQsLf_i4tLpjgaLej7dUFLeEcWONAiTs/view' },
     ],
   },
-  { name: 'General Histology', files: [] },
+  {
+    name: 'General Histology',
+    files: [
+      { title: 'الشابتر الأول', url: 'https://drive.google.com/file/d/1ZzJAQcMeQZJgICqkVraMBOiHEa23cW57/view' },
+      { title: 'الشابتر الثاني', url: 'https://drive.google.com/file/d/1zIVW9W5Mzz81rRm-IqPaM8Yg-0Q9NPut/view' },
+      { title: 'الشابتر الثالث', url: 'https://drive.google.com/file/d/1N-OAb5BUXVP8zgh6wVl-ryAdVlXLMfW4/view' },
+      { title: 'الشابتر الرابع', url: 'https://drive.google.com/file/d/1eZLGzqsjFjZl96d5c_ngb-vh_bONYDhf/view' },
+      { title: 'الشابتر الخامس', url: 'https://drive.google.com/file/d/1G_k5thfbJAIC4To9ui1EYsg97zVcGbrE/view' },
+      { title: 'الشابتر السادس', url: 'https://drive.google.com/file/d/1EBXLHnXFB_eXdQoRszLgYjMt15417zoM/view' },
+      { title: 'الشابتر السابع', url: 'https://drive.google.com/file/d/1Zyte3ioqSkyFLSkBFHGXrbCCo-tFTXVj/view' },
+      { title: 'الشابتر الثامن', url: 'https://drive.google.com/file/d/1s1BEgReINR24WEH2tsXhchfjEX5NfQFm/view' },
+      { title: 'الشابتر التاسع', url: 'https://drive.google.com/file/d/1acC1tw-L4xn2my_KQ4iKAiaa6d0L4dBV/view' },
+      { title: 'الشابتر العاشر', url: 'https://drive.google.com/file/d/1k5dUAwhrifqfvq3_L66LI6JzypMQG92o/view' },
+      { title: 'الشابتر الحادي عشر', url: 'https://drive.google.com/file/d/1ZnYe2ZLdm937CtR-ffxu0qd7RSVjqISr/view' },
+      { title: 'الشابتر الثاني عشر', url: 'https://drive.google.com/file/d/1w2y3L_kmhUcbT6qolBb8PaW6a94YNFbM/view' },
+      { title: 'الشابتر الثالث عشر', url: 'https://drive.google.com/file/d/1b8vnpyS5V3kHghLEk6ABbSkQ9prWTtpj/view' },
+      { title: 'الشابتر الرابع عشر', url: 'https://drive.google.com/file/d/1uy9oz1KmUx23r6HCXWBXramI8_61Pd4X/view' },
+    ],
+  },
 ];
 let booksView = null; // null = قائمة المواد، ورقم = مادة مفتوحة
 
