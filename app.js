@@ -175,7 +175,26 @@ const BOOK_SUBJECTS = [
       { title: 'Periodontal Ligament (PDL)', url: 'https://drive.google.com/file/d/1HOGbnwjOIcbInGUlGZd8UHNfSsKB_OO_/view' },
     ],
   },
-  { name: 'Head and Neck Anatomy', files: [] },
+  {
+    name: 'Head and Neck Anatomy',
+    files: [
+      { title: 'تشريح 1', url: 'https://drive.google.com/file/d/1Vf5KyuC6AyTho7MFQksrHhOhLK2sm8l_/view' },
+      { title: 'تشريح 2', url: 'https://drive.google.com/file/d/1hbFBVQeSQ20iBrYt-uxJ-UYMjmG-2zKv/view' },
+      { title: 'تشريح 3', url: 'https://drive.google.com/file/d/182QJ8PDdP-sGT-i2lrLAz3X1d8Uoz33n/view' },
+      { title: 'تشريح 4', url: 'https://drive.google.com/file/d/1cIZfcKuwh9cMUQ4pPKzxXfIlrN65AulM/view' },
+      { title: 'تشريح 5', url: 'https://drive.google.com/file/d/1NavoZL7Iv1FVz-EV0SfTuyXZMh-Vw0hV/view' },
+      { title: 'تشريح 6', url: 'https://drive.google.com/file/d/1kwXQObzn6c0lGfxRe3OLcnga0GJDxtlJ/view' },
+      { title: 'تشريح 7', url: 'https://drive.google.com/file/d/1ykqU1wtQ-iuy5j27gS4w0GHKHjo__MIm/view' },
+      { title: 'تشريح 8', url: 'https://drive.google.com/file/d/122ZK0G65mrjyn3QxZBJ1g6w7oKE735O-/view' },
+      { title: 'تشريح 9', url: 'https://drive.google.com/file/d/1ze3JQBQbKmZGTEZfaMygOZ4guQvN5KRy/view' },
+      { title: 'تشريح 10', url: 'https://drive.google.com/file/d/1MlLcQNYvOC5k-iTuPZrTPhPIsh3sVssg/view' },
+      { title: 'تشريح 11', url: 'https://drive.google.com/file/d/135zhdR137rkBwNPn1bs-5i3EWTy8o2Ti/view' },
+      { title: 'تشريح 12', url: 'https://drive.google.com/file/d/10M9EXkvXMDVOI-Cth4WylpG5yt7stUfD/view' },
+      { title: 'تشريح 13', url: 'https://drive.google.com/file/d/1lYp96krte1Ov6lUIiBqGX3_F6aFBFoEi/view' },
+      { title: 'تشريح 14', url: 'https://drive.google.com/file/d/1PRhsb2ljDfuwMHI4CXSGDwObrGzbaUHA/view' },
+      { title: 'تشريح 15', url: 'https://drive.google.com/file/d/1GQsLf_i4tLpjgaLej7dUFLeEcWONAiTs/view' },
+    ],
+  },
   { name: 'General Histology', files: [] },
 ];
 let booksView = null; // null = قائمة المواد، ورقم = مادة مفتوحة
