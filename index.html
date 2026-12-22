@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -50,6 +50,7 @@
     <div class="topbar-row">
       <h1 class="brand"><span aria-hidden="true">🦷</span> DentMarket</h1>
       <div class="top-actions">
+        <button id="booksBtn" class="btn-sm" type="button">📚 الكتب والملازم</button>
         <button id="guideBtn" class="btn-sm" type="button">📖 دليل التطبيق</button>
         <button id="rulesBtn" class="btn-sm" type="button">📜 القواعد</button>
         <a id="contactAdminBtn" class="btn-sm" target="_blank" rel="noopener">💬 تواصل مع الإدارة</a>
@@ -310,6 +311,18 @@
   </div>
 
   <!-- دخول الإدارة: نموذج حقيقي ليستطيع المتصفح ومدير كلمات المرور تعبئته تلقائياً -->
+  <!-- الكتب والملازم حسب المادة -->
+  <div id="booksModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="booksTitle">
+      <div class="sheet-head">
+        <button id="booksBack" class="btn-ghost" type="button" hidden>⬅ رجوع</button>
+        <h2 id="booksTitle">كتب وملازم</h2>
+        <button class="icon-btn" data-close="booksModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="booksBody" class="books-body"></div>
+    </div>
+  </div>
+
   <!-- دليل التطبيق بالصور -->
   <div id="guideModal" class="modal" hidden>
     <div class="sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guideHeading">
@@ -371,7 +384,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=24" defer></script>
+  <script src="app.js?v=25" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

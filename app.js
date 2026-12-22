@@ -148,6 +148,64 @@ function closeModal(id) {
   if (!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('no-scroll');
 }
 
+/* ---------- الكتب والملازم حسب المادة ---------- */
+// لإضافة ملف: أضفه داخل files مع العنوان والرابط. لإضافة مادة جديدة: أضف كائناً جديداً للقائمة.
+const BOOK_SUBJECTS = [
+  {
+    name: 'Dental Materials 1 (مواد أسنان 1)',
+    files: [
+      { title: 'الفصل 1: مقدمة ومنهج المادة', url: 'https://drive.google.com/file/d/144wKAuZQ5qGRBRCUhU6bL3e-DlVeQCtX/view' },
+      { title: 'الفصل 2: خصائص المواد قبل الخلط وبعده (الجزء 1)', url: 'https://drive.google.com/file/d/11nyXCdmBd6e64_F9H4pcF1pbNc7qFTGh/view' },
+      { title: 'الفصل 3: الخصائص الميكانيكية (الجزء 2)', url: 'https://drive.google.com/file/d/19GERyW19BnHzMCGEzYlJh5sTsOdFqKqI/view' },
+      { title: 'الفصل 4: الجبس ومواد الموديلات', url: 'https://drive.google.com/file/d/1L270TXKX4qwCxTeiMVcIWmt0-VM3o0wA/view' },
+      { title: 'الفصل 5: مواد القوالب (Investment)', url: 'https://drive.google.com/file/d/1QThrU1DOE3u8TPdFTjmLsizWhGU-CF3q/view' },
+      { title: 'الفصل 6: مواد الطبعات (Impression)', url: 'https://drive.google.com/file/d/1ZAzpjfMUcX7H15O_uPk0fxblmPR_xYxs/view' },
+      { title: 'الفصل 7: الشموع (Dental Waxes)', url: 'https://drive.google.com/file/d/19qMt5w65ADAcwcOFM2niCPvKYjjHKh83/view' },
+      { title: 'الفصل 8: الشموع (شرائح)', url: 'https://drive.google.com/file/d/1NnLMNx9XDqPzDtHH9AaXUL1Vj60po69m/view' },
+    ],
+  },
+  { name: 'Head and Neck Anatomy', files: [] },
+  { name: 'General Histology', files: [] },
+];
+let booksView = null; // null = قائمة المواد، ورقم = مادة مفتوحة
+
+function renderBooks() {
+  const body = $('#booksBody');
+  const back = $('#booksBack');
+  if (booksView === null) {
+    back.hidden = true;
+    $('#booksTitle').textContent = 'كتب وملازم';
+    body.innerHTML = BOOK_SUBJECTS.map((s, i) =>
+      `<button type="button" class="book-subject" data-subject="${i}">${esc(s.name)}<span>${s.files.length ? s.files.length + ' ملفات' : 'قريباً'}</span></button>`
+    ).join('');
+  } else {
+    const s = BOOK_SUBJECTS[booksView];
+    back.hidden = false;
+    $('#booksTitle').textContent = s.name;
+    body.innerHTML = s.files.length
+      ? s.files.map((f) => `<a class="book-file" href="${esc(f.url)}" target="_blank" rel="noopener">📄 ${esc(f.title)}</a>`).join('')
+      : '<p class="book-empty">لا توجد ملفات بعد، قريباً.</p>';
+  }
+}
+
+function initBooks() {
+  $('#booksBtn').addEventListener('click', () => {
+    booksView = null;
+    renderBooks();
+    openModal('booksModal');
+  });
+  $('#booksBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-subject]');
+    if (!btn) return;
+    booksView = Number(btn.dataset.subject);
+    renderBooks();
+  });
+  $('#booksBack').addEventListener('click', () => {
+    booksView = null;
+    renderBooks();
+  });
+}
+
 /* ---------- دليل التطبيق ---------- */
 const GUIDE_STEPS = [
   'اضغط زر "أعلن" من الصفحة الرئيسية لبدء إعلانك الجديد.',
@@ -1324,6 +1382,7 @@ function init() {
 
   // القواعد والبلاغات
   initGuide();
+  initBooks();
   $('#rulesBtn').addEventListener('click', () => openModal('rulesModal'));
   $('#rulesLink').addEventListener('click', () => openModal('rulesModal'));
   $('#reportBtn').addEventListener('click', reportListing);

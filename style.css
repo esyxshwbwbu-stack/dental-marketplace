@@ -1789,3 +1789,44 @@ a.btn-sm {
 .guide-dot.on {
   background: var(--accent);
 }
+
+
+/* ---------- الكتب والملازم ---------- */
+.books-body {
+  display: grid;
+  gap: 10px;
+}
+
+.book-subject,
+.book-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.book-subject span {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.book-file:hover,
+.book-subject:hover {
+  border-color: var(--accent);
+}
+
+.book-empty {
+  color: var(--muted);
+  text-align: center;
+  margin: 16px 0;
+}
