@@ -174,7 +174,7 @@ function renderBooks() {
   const back = $('#booksBack');
   if (booksView === null) {
     back.hidden = true;
-    $('#booksTitle').textContent = 'كتب وملازم';
+    $('#booksTitle').textContent = 'الملفات';
     body.innerHTML = BOOK_SUBJECTS.map((s, i) =>
       `<button type="button" class="book-subject" data-subject="${i}">${esc(s.name)}<span>${s.files.length ? s.files.length + ' ملفات' : 'قريباً'}</span></button>`
     ).join('');
@@ -189,7 +189,8 @@ function renderBooks() {
 }
 
 function initBooks() {
-  $('#booksBtn').addEventListener('click', () => {
+  $('#categoryChips').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-files]')) return;
     booksView = null;
     renderBooks();
     openModal('booksModal');
@@ -284,10 +285,13 @@ function syncDetailFav() {
 }
 
 function renderChips() {
-  const cats = [['all', 'الكل'], ...CATEGORIES.map((c) => [c, c]), ['fav', '♥ المفضلة']];
-  $('#categoryChips').innerHTML = cats
-    .map(([v, label]) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="${state.category === v}">${esc(label)}</button>`)
-    .join('');
+  // "كتب وملازم" تصبح زر "الملفات" في أول الصف، ويفتح قائمة المواد بدل الفلترة
+  const cats = [['all', 'الكل'], ...CATEGORIES.filter((c) => c !== 'كتب وملازم').map((c) => [c, c]), ['fav', '♥ المفضلة']];
+  const chip = ([v, label]) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="${state.category === v}">${esc(label)}</button>`;
+  const filesChip = '<button class="chip" data-files="1">📁 الملفات</button>';
+  // زر الملفات يأتي مباشرة بعد "أدوات معمل"
+  const html = cats.map((c, i) => chip(c) + (c[0] === 'أدوات معمل' ? filesChip : '')).join('');
+  $('#categoryChips').innerHTML = cats.some((c) => c[0] === 'أدوات معمل') ? html : filesChip + html;
 }
 
 function cardHTML(it) {
