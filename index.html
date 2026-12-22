@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=18" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -50,6 +50,7 @@
     <div class="topbar-row">
       <h1 class="brand"><span aria-hidden="true">🦷</span> DentMarket</h1>
       <div class="top-actions">
+        <button id="guideBtn" class="btn-sm" type="button">📖 دليل التطبيق</button>
         <button id="rulesBtn" class="btn-sm" type="button">📜 القواعد</button>
         <a id="contactAdminBtn" class="btn-sm" target="_blank" rel="noopener">💬 تواصل مع الإدارة</a>
         <button id="paletteBtn" class="btn-sm" type="button" aria-label="تبديل ثيم الألوان">👦 طالب</button>
@@ -159,7 +160,10 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
       <div class="sheet-head">
         <h2 id="formTitle">إعلان جديد</h2>
-        <button class="icon-btn" data-close="formModal" aria-label="إغلاق">✕</button>
+        <div class="head-actions">
+          <button id="formGuideBtn" class="btn-ghost" type="button">📖 دليل</button>
+          <button class="icon-btn" data-close="formModal" aria-label="إغلاق">✕</button>
+        </div>
       </div>
 
       <form id="listingForm" novalidate>
@@ -299,6 +303,24 @@
   </div>
 
   <!-- دخول الإدارة: نموذج حقيقي ليستطيع المتصفح ومدير كلمات المرور تعبئته تلقائياً -->
+  <!-- دليل التطبيق بالصور -->
+  <div id="guideModal" class="modal" hidden>
+    <div class="sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guideHeading">
+      <div class="sheet-head">
+        <h2 id="guideHeading">دليل التطبيق</h2>
+        <button class="btn-ghost" type="button" data-close="guideModal">تخطي</button>
+      </div>
+      <p id="guideCount" class="guide-count"></p>
+      <img id="guideImg" class="guide-img" src="guide/1.jpg" alt="صورة من خطوات النشر" />
+      <p id="guideCaption" class="guide-caption"></p>
+      <div class="guide-nav">
+        <button id="guidePrev" class="btn-ghost" type="button">السابق</button>
+        <div id="guideDots" class="guide-dots"></div>
+        <button id="guideNext" class="btn-primary" type="button">التالي</button>
+      </div>
+    </div>
+  </div>
+
   <div id="adminLoginModal" class="modal" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adminLoginHeading">
       <div class="sheet-head">
@@ -342,7 +364,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=22" defer></script>
+  <script src="app.js?v=23" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

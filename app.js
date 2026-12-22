@@ -147,6 +147,48 @@ function closeModal(id) {
   if (!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('no-scroll');
 }
 
+/* ---------- دليل التطبيق ---------- */
+const GUIDE_STEPS = [
+  'اضغط زر "أعلن" من الصفحة الرئيسية لبدء إعلانك الجديد.',
+  'اختر فئة الأداة من القائمة المنسدلة.',
+  'إن كانت من فئة شاركني، حدّد عدد الحصص المطلوبة.',
+  'اختر نوع الإعلان من القائمة المنسدلة.',
+  'احفظ كود التعديل، ووافق على القواعد، ثم اضغط نشر.',
+  'لأي استفسار تواصل مع الإدارة من الزر في أعلى الصفحة.',
+  'بدّل ألوان الموقع بين "طالب" و"طالبة" من الزر في الأعلى.',
+  'اترك رأيك في خانة الآراء أسفل الصفحة، وسيصل إلى الإدارة.',
+];
+let guideIndex = 0;
+
+function renderGuide() {
+  const total = GUIDE_STEPS.length;
+  $('#guideImg').src = `guide/${guideIndex + 1}.jpg`;
+  $('#guideCaption').textContent = GUIDE_STEPS[guideIndex];
+  $('#guideCount').textContent = `${guideIndex + 1} من ${total}`;
+  $('#guidePrev').disabled = guideIndex === 0;
+  $('#guideNext').textContent = guideIndex === total - 1 ? 'انتهيت' : 'التالي';
+  $('#guideDots').innerHTML = GUIDE_STEPS.map((_, i) =>
+    `<span class="guide-dot${i === guideIndex ? ' on' : ''}"></span>`).join('');
+}
+
+function openGuide() {
+  guideIndex = 0;
+  renderGuide();
+  openModal('guideModal');
+}
+
+function initGuide() {
+  $('#guideBtn').addEventListener('click', openGuide);
+  $('#formGuideBtn').addEventListener('click', openGuide);
+  $('#guidePrev').addEventListener('click', () => {
+    if (guideIndex > 0) { guideIndex--; renderGuide(); }
+  });
+  $('#guideNext').addEventListener('click', () => {
+    if (guideIndex < GUIDE_STEPS.length - 1) { guideIndex++; renderGuide(); }
+    else closeModal('guideModal');
+  });
+}
+
 /* ---------- عرض الإعلانات ---------- */
 /* ---------- المفضلة (تُحفظ في المتصفح فقط) ---------- */
 const FAV_KEY = 'dm_favs';
@@ -1273,6 +1315,7 @@ function init() {
   initAdmin();
 
   // القواعد والبلاغات
+  initGuide();
   $('#rulesBtn').addEventListener('click', () => openModal('rulesModal'));
   $('#rulesLink').addEventListener('click', () => openModal('rulesModal'));
   $('#reportBtn').addEventListener('click', reportListing);
