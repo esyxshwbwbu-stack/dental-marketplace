@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=32" />
+  <link rel="stylesheet" href="style.css?v=31" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -39,14 +39,6 @@
   </script>
 </head>
 <body>
-  <!-- شاشة الاختيار: مواد أسنان أو ملفات -->
-  <section id="landing" class="landing" aria-label="اختر القسم">
-    <h2>أهلاً بك في DentMarket 🦷</h2>
-    <p class="landing-sub">وش بدك تشوف؟</p>
-    <button id="landMat" class="land-btn" type="button">🦷 مواد أسنان</button>
-    <button id="landFiles" class="land-btn land-btn-alt" type="button">📁 ملفات</button>
-  </section>
-
   <!-- شاشة البداية: تعمل بـ CSS فقط ولا تنتظر Supabase -->
   <div id="splash" class="splash" aria-hidden="true">
     <img src="logo.png" alt="" class="splash-logo" width="180" height="180" />
@@ -56,7 +48,7 @@
 
   <header class="topbar">
     <div class="topbar-row">
-      <h1 class="brand brand-home" id="brandHome" title="الرجوع لشاشة الاختيار"><span aria-hidden="true">🦷</span> DentMarket</h1>
+      <h1 class="brand"><span aria-hidden="true">🦷</span> DentMarket</h1>
       <div class="top-actions">
         <button id="guideBtn" class="btn-sm" type="button">📖 دليل التطبيق</button>
         <button id="rulesBtn" class="btn-sm" type="button">📜 القواعد</button>
@@ -482,7 +474,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=45" defer></script>
+  <script src="app.js?v=44" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

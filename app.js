@@ -138,22 +138,8 @@ function openModal(id) {
   document.body.classList.add('no-scroll');
 }
 
-let filesFromLanding = false; // هل فتح الطالب الملفات من شاشة الاختيار
-
-function showLanding() {
-  $('#landing').hidden = false;
-}
-
-function hideLanding() {
-  $('#landing').hidden = true;
-}
-
 function closeModal(id) {
   $('#' + id).hidden = true;
-  if (id === 'booksModal' && filesFromLanding) {
-    filesFromLanding = false;
-    showLanding();
-  }
   if (id === 'detailModal') {
     state.current = null;
     state.ownerCode = null;
@@ -1187,20 +1173,6 @@ function adminRowHTML(it) {
     </div>`;
 }
 
-/* ---------- شاشة الاختيار ---------- */
-function initLanding() {
-  $('#landMat').addEventListener('click', hideLanding);
-  $('#landFiles').addEventListener('click', () => {
-    hideLanding();
-    filesFromLanding = true;
-    booksView = null;
-    booksSection = null;
-    renderBooks();
-    openModal('booksModal');
-  });
-  $('#brandHome').addEventListener('click', showLanding);
-}
-
 /* ---------- شريط الإعلانات ---------- */
 const NOTICE_KEY = 'dm_notice_dismissed';
 
@@ -1795,7 +1767,6 @@ function init() {
   }
 
   // تحميل الصفحة الأولى، ثم فتح الإعلان المذكور في الرابط إن وُجد
-  initLanding();
   loadNotice();
   loadPage().then(openFromUrl);
 }
