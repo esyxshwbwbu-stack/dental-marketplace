@@ -214,6 +214,28 @@ const BOOK_SUBJECTS = [
       { title: 'الشابتر الرابع عشر', url: 'https://drive.google.com/file/d/1uy9oz1KmUx23r6HCXWBXramI8_61Pd4X/view' },
     ],
   },
+  {
+    name: 'Physiology',
+    files: [
+      { title: 'الشابتر الأول', url: 'https://drive.google.com/file/d/12dhD1F_Wsi4movk2mPWG-8La8tFHzffZ/view' },
+      { title: 'الشابتر الثاني', url: 'https://drive.google.com/file/d/1bNyJIZRPmSUPyZY4kVfFLWJAQP1XM3AA/view' },
+      { title: 'الشابتر الثالث', url: 'https://drive.google.com/file/d/1oJgPqk4GaH5gJMzWMjkaV_uttK2a6nxV/view' },
+      { title: 'الشابتر الرابع', url: 'https://drive.google.com/file/d/1C4HKHf9LKiGV7SRJjXL-8r-vRa_dWFb-/view' },
+      { title: 'الشابتر الخامس', url: 'https://drive.google.com/file/d/11XmeZcP2SyUSi0Z-wxJR931E2cNfRUX5/view' },
+      { title: 'الشابتر السادس', url: 'https://drive.google.com/file/d/1-QZahRQznZYlBY8JThixd_NTZ7wxMR7C/view' },
+      { title: 'الشابتر السابع', url: 'https://drive.google.com/file/d/1PiYopPstQ7OsLR8LDbiAy8BzG1EXO0Qb/view' },
+      { title: 'الشابتر الثامن', url: 'https://drive.google.com/file/d/1gW4a_CBmPhYoTGbkN24VnQtVvIS8TREB/view' },
+    ],
+  },
+  {
+    name: 'Biochemistry',
+    files: [
+      { title: 'الشابتر الأول', url: 'https://drive.google.com/file/d/1FjAI_pBQwlbS7a7auYbMt3uSmh2GUv4b/view' },
+      { title: 'الشابتر الثاني', url: 'https://drive.google.com/file/d/170vMc6guJ54fxZ5FFPfxmVolIlld_NG9/view' },
+      { title: 'الشابتر الثالث', url: 'https://drive.google.com/file/d/1TMosIwnYxpA_J1W15ky0kXCYHgZ9IKV6/view' },
+      { title: 'الشابتر الرابع', url: 'https://drive.google.com/file/d/1rb8v2IQjYeDnmomQqkS_P8uOtUgP1Aw7/view' },
+    ],
+  },
 ];
 let booksView = null; // null = قائمة المواد، ورقم = مادة مفتوحة
 
