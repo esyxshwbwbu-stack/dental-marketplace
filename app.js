@@ -163,6 +163,13 @@ const BOOK_SUBJECTS = [
       { title: 'الفصل 7: الشموع (Dental Waxes)', url: 'https://drive.google.com/file/d/19qMt5w65ADAcwcOFM2niCPvKYjjHKh83/view' },
       { title: 'الفصل 8: الشموع (شرائح)', url: 'https://drive.google.com/file/d/1NnLMNx9XDqPzDtHH9AaXUL1Vj60po69m/view' },
     ],
+    summaries: [
+      { title: 'ملخص الشابتر الأول (الفصل 1: مقدمة ومنهج المادة)', url: 'https://drive.google.com/file/d/1rMkz9MySTPdh7GRcT7GFCSebHnnWNRWN/view' },
+      { title: 'ملخص الشابتر الثاني (الفصل 2: خصائص المواد قبل الخلط وبعده (الجزء 1))', url: 'https://drive.google.com/file/d/1EK967qQEhsSAc73KYaWFH6XkaD5QO6_3/view' },
+      { title: 'ملخص الشابتر الثالث (الفصل 3: الخصائص الميكانيكية (الجزء 2))', url: 'https://drive.google.com/file/d/1En48RhMt9X3MM7WrZllmuBeVcqDsEbbN/view' },
+      { title: 'ملخص الشابتر الرابع (الفصل 4: الجبس ومواد الموديلات)', url: 'https://drive.google.com/file/d/1WcDWUJo_EBdlmDyEXg_33A4rKZazkawL/view' },
+      { title: 'ملخص الشابتر الخامس (الفصل 5: مواد القوالب (Investment))', url: 'https://drive.google.com/file/d/1YJClBNKpPpbBIGkN1Pqy8EWRhmrG2U-f/view' },
+    ],
   },
   {
     name: 'Oral Histology',
