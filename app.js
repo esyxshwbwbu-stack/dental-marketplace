@@ -33,7 +33,7 @@ const STATUSES = ['متاح', 'محجوز', 'تم البيع'];
 const PRICE_TYPES = ['السعر ثابت', 'قابل للتفاوض'];
 // لا نطلب delete_code أبداً من المتصفح
 const PUBLIC_COLUMNS =
-  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count,target_gender,total_slots,reserved_slots,section,pinned';
+  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count,target_gender,total_slots,reserved_slots,section,pinned,likes_count';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -428,6 +428,49 @@ function toggleFav(id) {
   return next.includes(id);
 }
 
+const LIKE_KEY = 'dm_likes';
+const VOTER_KEY = 'dm_voter';
+
+function getVoterId() {
+  let v = null;
+  try { v = localStorage.getItem(VOTER_KEY); } catch (err) { v = null; }
+  if (!v) {
+    v = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    try { localStorage.setItem(VOTER_KEY, v); } catch (err) { /* بدون تخزين */ }
+  }
+  return v;
+}
+
+function getLikes() {
+  try {
+    const list = JSON.parse(localStorage.getItem(LIKE_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function setLikeLocal(id, on) {
+  const next = getLikes().filter((x) => x !== id);
+  if (on) next.push(id);
+  try { localStorage.setItem(LIKE_KEY, JSON.stringify(next)); } catch (err) { /* بدون تخزين */ }
+}
+
+async function toggleLike(id, btn) {
+  btn.disabled = true;
+  const { data, error } = await sb.rpc('toggle_like', { p_id: id, p_voter: getVoterId() });
+  btn.disabled = false;
+  if (error || !data) return toast('تعذّر تسجيل الإعجاب' + (error ? ': ' + error.message : ''), 4000, 'error');
+  setLikeLocal(id, data.liked);
+  btn.classList.toggle('on', data.liked);
+  btn.setAttribute('aria-pressed', String(data.liked));
+  btn.querySelector('span').textContent = data.likes;
+  const it = state.items.find((x) => x.id === id);
+  if (it) it.likes_count = data.likes;
+}
+
 function setFavLook(btn, on) {
   btn.textContent = on ? '♥' : '♡';
   btn.setAttribute('aria-pressed', String(on));
@@ -474,6 +517,7 @@ function cardHTML(it) {
         <h3 class="title">${esc(it.title)}</h3>
         <div class="price-row"><span class="price">${esc(priceText(it))}</span>${priceTypeBadge(it)}</div>
         ${groupBlockHTML(it, false)}
+        <button type="button" class="like-btn${getLikes().includes(it.id) ? ' on' : ''}" data-like="${esc(it.id)}" aria-pressed="${getLikes().includes(it.id)}" aria-label="إعجاب">👍 <span>${Number(it.likes_count) || 0}</span></button>
         <div class="meta-row">
           <span class="cond">${esc(it.condition)}</span>
           <span class="views" aria-label="عدد المشاهدات">👁️ ${Number(it.views_count) || 0}</span>
@@ -516,6 +560,7 @@ async function loadPage() {
   q = q.order('pinned', { ascending: false });
   if (state.sort === 'price_asc') q = q.order('price', { ascending: true });
   else if (state.sort === 'price_desc') q = q.order('price', { ascending: false });
+  else if (state.sort === 'likes') q = q.order('likes_count', { ascending: false }).order('created_at', { ascending: false });
   else q = q.order('created_at', { ascending: false });
 
   const from = state.page * PAGE_SIZE;
@@ -1479,6 +1524,12 @@ function init() {
 
   // البطاقات وزر المشاركة الصغير
   $('#grid').addEventListener('click', (e) => {
+    const likeBtn = e.target.closest('[data-like]');
+    if (likeBtn) {
+      e.stopPropagation();
+      toggleLike(likeBtn.dataset.like, likeBtn);
+      return;
+    }
     const favBtn = e.target.closest('[data-fav]');
     if (favBtn) {
       e.stopPropagation();
