@@ -244,6 +244,8 @@ const BOOK_SUBJECTS = [
       { title: 'ملخص الشابتر الثامن والتاسع', url: 'https://drive.google.com/file/d/1MMJPt4O9AoYgZiB-BKzqP9Vxrk6i2vmN/view' },
       { title: 'ملخص الشابتر العاشر والحادي عشر', url: 'https://drive.google.com/file/d/1g0dU_WNtofNxLoy5PfyMpBsed76aA15M/view' },
       { title: 'ملخص الشابتر الثاني عشر', url: 'https://drive.google.com/file/d/1wALjFyOc5BlJsiV_WwjK4U9YWMxiam_Z/view' },
+      { title: 'ملخص الشابتر الثالث عشر', url: 'https://drive.google.com/file/d/1nhxUP1M-F0fr_U1q_-kNCHtBSjRcYlJ1/view' },
+      { title: 'ملخص الشابتر الرابع عشر', url: 'https://drive.google.com/file/d/1Qog_V7u3LdkUJ8pYZQku6mZHq_4b7vpC/view' },
     ],
   },
   {
