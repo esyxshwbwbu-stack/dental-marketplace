@@ -1861,3 +1861,29 @@ a.btn-sm {
 .quiz-admin-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 .quiz-admin-form textarea { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
 .quiz-score-badge { font-weight: 700; color: var(--primary); }
+
+.badge.pin {
+  background: #fff4d6;
+  color: #8a5a00;
+  border-color: #f0d28a;
+}
+
+/* الجوال: 3 إعلانات جنب بعض */
+@media (max-width: 639px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .thumb {
+    aspect-ratio: 1 / 1;
+  }
+  .card .body {
+    padding: 8px;
+  }
+  .card .title {
+    font-size: 13px;
+  }
+  .card .price {
+    font-size: 14px;
+  }
+}

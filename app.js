@@ -33,7 +33,7 @@ const STATUSES = ['متاح', 'محجوز', 'تم البيع'];
 const PRICE_TYPES = ['السعر ثابت', 'قابل للتفاوض'];
 // لا نطلب delete_code أبداً من المتصفح
 const PUBLIC_COLUMNS =
-  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count,target_gender,total_slots,reserved_slots,section';
+  'id,title,description,category,listing_type,condition,price,price_type,academic_year,whatsapp_number,image_url,images,status,created_at,views_count,target_gender,total_slots,reserved_slots,section,pinned';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -467,6 +467,7 @@ function cardHTML(it) {
         <div class="badges">
           <span class="badge" data-type="${esc(it.listing_type)}">${esc(it.listing_type)}</span>
           ${it.academic_year ? `<span class="badge soft">${esc(it.academic_year)}</span>` : ''}
+          ${it.pinned ? '<span class="badge pin">📌 مثبّت</span>' : ''}
           ${reserved}
           ${genderBadgeHTML(it)}
         </div>
@@ -512,6 +513,7 @@ async function loadPage() {
   const term = state.search.replace(/[,()*%._]/g, ' ').trim();
   if (term) q = q.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
 
+  q = q.order('pinned', { ascending: false });
   if (state.sort === 'price_asc') q = q.order('price', { ascending: true });
   else if (state.sort === 'price_desc') q = q.order('price', { ascending: false });
   else q = q.order('created_at', { ascending: false });
@@ -1104,6 +1106,9 @@ function adminRowHTML(it) {
   const toggle = it.approved
     ? '<button type="button" data-act="hide">إخفاء</button>'
     : '<button type="button" class="ok" data-act="approve">موافقة</button>';
+  const pinBtn = it.pinned
+    ? '<button type="button" data-act="unpin">📌 إلغاء التثبيت</button>'
+    : '<button type="button" data-act="pin">📌 تثبيت</button>';
   return `
     <div class="admin-row" data-id="${esc(it.id)}">
       <div class="admin-info">
@@ -1113,6 +1118,7 @@ function adminRowHTML(it) {
       </div>
       <div class="admin-actions">
         ${toggle}
+        ${pinBtn}
         <button type="button" class="danger" data-act="delete">حذف</button>
       </div>
     </div>`;
@@ -1130,6 +1136,12 @@ async function loadAdminList() {
     list.innerHTML = '';
     return toast(error.message.includes('كلمة المرور') ? 'كلمة المرور غير صحيحة' : 'تعذّر التحميل: ' + error.message);
   }
+  if (data.length) {
+    const ids = data.map((d) => d.id);
+    const { data: pins } = await sb.from('listings').select('id,pinned').in('id', ids);
+    const pinned = new Set((pins || []).filter((x) => x.pinned).map((x) => x.id));
+    data.forEach((d) => { d.pinned = pinned.has(d.id); });
+  }
   list.innerHTML = data.length
     ? data.map(adminRowHTML).join('')
     : '<p class="muted center">لا توجد إعلانات.</p>';
@@ -1142,6 +1154,15 @@ async function adminAction(e) {
   if (!btn) return;
   const id = btn.closest('.admin-row').dataset.id;
   const act = btn.dataset.act;
+
+  if (act === 'pin' || act === 'unpin') {
+    const { data: nowPinned, error: pinErr } = await sb.rpc('admin_toggle_pin', { p_key: adminKey, p_id: id });
+    if (pinErr) return toast('تعذّر التثبيت: ' + pinErr.message);
+    toast(nowPinned ? 'تم تثبيت الإعلان 📌' : 'تم إلغاء التثبيت');
+    await loadAdminList();
+    reload();
+    return;
+  }
 
   let result;
   if (act === 'delete') {
