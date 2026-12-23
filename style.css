@@ -1908,3 +1908,36 @@ a.btn-sm {
     display: none;
   }
 }
+
+/* الجوال: شريط علوي مضغوط، أزرار الإدارة والثيم بسطر واحد قابل للتمرير */
+@media (max-width: 639px) {
+  .topbar {
+    padding: 8px 10px 10px;
+  }
+  .topbar-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .top-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .top-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .top-actions .btn-sm {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
