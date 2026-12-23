@@ -1944,13 +1944,13 @@ a.btn-sm {
 
 /* زر الإعجاب */
 .like-btn {
-  margin-top: 6px;
-  padding: 4px 10px;
+  padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.6;
   cursor: pointer;
 }
 .like-btn.on {

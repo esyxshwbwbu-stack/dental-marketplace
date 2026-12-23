@@ -517,8 +517,8 @@ function cardHTML(it) {
         <h3 class="title">${esc(it.title)}</h3>
         <div class="price-row"><span class="price">${esc(priceText(it))}</span>${priceTypeBadge(it)}</div>
         ${groupBlockHTML(it, false)}
-        <button type="button" class="like-btn${getLikes().includes(it.id) ? ' on' : ''}" data-like="${esc(it.id)}" aria-pressed="${getLikes().includes(it.id)}" aria-label="إعجاب">👍 <span>${Number(it.likes_count) || 0}</span></button>
         <div class="meta-row">
+          <button type="button" class="like-btn${getLikes().includes(it.id) ? ' on' : ''}" data-like="${esc(it.id)}" aria-pressed="${getLikes().includes(it.id)}" aria-label="إعجاب">👍 <span>${Number(it.likes_count) || 0}</span></button>
           <span class="cond">${esc(it.condition)}</span>
           <span class="views" aria-label="عدد المشاهدات">👁️ ${Number(it.views_count) || 0}</span>
           <time class="ago">${esc(timeAgo(it.created_at))}</time>
