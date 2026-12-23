@@ -1868,38 +1868,19 @@ a.btn-sm {
   border-color: #f0d28a;
 }
 
-/* الجوال: قائمة عمود واحد، كل إعلان صف فيه صورة يمين وكلام يسار */
+/* الجوال: عمودين، كل كرت بصورة أصغر وكلام واضح */
 @media (max-width: 639px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .card {
-    flex-direction: row;
-    align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .thumb {
-    flex: 0 0 110px;
-    width: 110px;
-    aspect-ratio: auto;
-    min-height: 110px;
-  }
-  .thumb img {
-    height: 100%;
+    aspect-ratio: 4 / 3;
   }
   .card .body {
-    flex: 1;
-    min-width: 0;
     padding: 10px;
   }
   .card .title {
     font-size: 15px;
-    margin: 4px 0;
-  }
-  .card .price {
-    font-size: 15px;
-  }
-  .mini-share {
-    display: none;
   }
 }
