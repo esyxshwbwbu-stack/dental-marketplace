@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="style.css?v=20" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -322,6 +322,28 @@
     </div>
   </div>
 
+  <!-- قائمة التدريبات -->
+  <div id="quizListModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="quizListTitle">
+      <div class="sheet-head">
+        <h2 id="quizListTitle">📝 التدريبات</h2>
+        <button class="icon-btn" data-close="quizListModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="quizListBody" class="books-body"></div>
+    </div>
+  </div>
+
+  <!-- التدريب نفسه: الاسم ثم الأسئلة ثم النتيجة -->
+  <div id="quizModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+      <div class="sheet-head">
+        <h2 id="quizTitle">التدريب</h2>
+        <button class="icon-btn" data-close="quizModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="quizBody" class="quiz-body"></div>
+    </div>
+  </div>
+
   <!-- دليل التطبيق بالصور -->
   <div id="guideModal" class="modal" hidden>
     <div class="sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guideHeading">
@@ -368,6 +390,27 @@
       <div id="adminList" class="admin-list"></div>
       <h3 class="admin-sub">آراء الطلاب</h3>
       <div id="feedbackAdminList" class="admin-list"></div>
+
+      <h3 class="admin-sub">📝 التدريبات</h3>
+      <form id="quizForm" class="quiz-admin-form">
+        <label class="field">
+          <span>عنوان التدريب</span>
+          <input type="text" name="title" required maxlength="120" placeholder="مثال: التدريب الأول" />
+        </label>
+        <label class="field">
+          <span>التعريف (اختياري)</span>
+          <textarea name="description" rows="2" maxlength="300" placeholder="وصف قصير يظهر للطالب قبل البدء"></textarea>
+        </label>
+        <label class="field">
+          <span>الأسئلة</span>
+          <textarea name="questions" rows="10" required placeholder="السؤال: ...&#10;أ) ...&#10;ب) ...&#10;ج) ...&#10;الصحيح: ب&#10;الشرح: ... (اختياري)&#10;&#10;السؤال: (سؤال ثانٍ بعد سطر فارغ)"></textarea>
+        </label>
+        <p class="muted small">كل سؤال يبدأ بـ "السؤال:"، ثم خياراته بحروف (أ، ب، ج، د)، ثم سطر "الصحيح:" بحرف الإجابة. افصل بين الأسئلة بسطر فارغ.</p>
+        <button type="submit" class="btn-teal" id="quizSave">حفظ التدريب</button>
+        <button type="button" class="btn-ghost" id="quizCancelEdit" hidden>إلغاء التعديل</button>
+      </form>
+      <div id="quizAdminList" class="admin-list"></div>
+      <div id="quizAttemptsBox" class="admin-list"></div>
     </div>
   </div>
 
@@ -383,7 +426,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=28" defer></script>
+  <script src="app.js?v=29" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

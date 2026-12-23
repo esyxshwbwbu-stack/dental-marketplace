@@ -359,9 +359,11 @@ function renderChips() {
   const cats = [['all', 'الكل'], ...CATEGORIES.filter((c) => c !== 'كتب وملازم').map((c) => [c, c]), ['fav', '♥ المفضلة']];
   const chip = ([v, label]) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="${state.category === v}">${esc(label)}</button>`;
   const filesChip = '<button class="chip" data-files="1">📁 الملفات</button>';
-  // زر الملفات يأتي مباشرة بعد "أدوات معمل"
-  const html = cats.map((c, i) => chip(c) + (c[0] === 'أدوات معمل' ? filesChip : '')).join('');
-  $('#categoryChips').innerHTML = cats.some((c) => c[0] === 'أدوات معمل') ? html : filesChip + html;
+  const quizChip = '<button class="chip" data-quiz="1">📝 تدريبات</button>';
+  // زر الملفات ثم زر التدريبات يأتيان مباشرة بعد "أدوات معمل"
+  const specialChips = filesChip + quizChip;
+  const html = cats.map((c) => chip(c) + (c[0] === 'أدوات معمل' ? specialChips : '')).join('');
+  $('#categoryChips').innerHTML = cats.some((c) => c[0] === 'أدوات معمل') ? html : specialChips + html;
 }
 
 function cardHTML(it) {
@@ -982,6 +984,9 @@ function initAdmin() {
   $('#adminPendingOnly').addEventListener('change', loadAdminList);
   $('#adminList').addEventListener('click', adminAction);
   $('#adminLoginForm').addEventListener('submit', onAdminLogin);
+  $('#quizForm').addEventListener('submit', onQuizSave);
+  $('#quizCancelEdit').addEventListener('click', resetQuizForm);
+  $('#quizAdminList').addEventListener('click', onQuizAdminClick);
 }
 
 async function openAdmin() {
@@ -1045,6 +1050,7 @@ async function loadAdminList() {
     ? data.map(adminRowHTML).join('')
     : '<p class="muted center">لا توجد إعلانات.</p>';
   loadFeedbackList();
+  loadQuizAdmin();
 }
 
 async function adminAction(e) {
@@ -1457,6 +1463,7 @@ function init() {
   // القواعد والبلاغات
   initGuide();
   initBooks();
+  initQuiz();
   $('#rulesBtn').addEventListener('click', () => openModal('rulesModal'));
   $('#rulesLink').addEventListener('click', () => openModal('rulesModal'));
   $('#reportBtn').addEventListener('click', reportListing);
@@ -1489,6 +1496,309 @@ function init() {
 
 // إزالة شاشة البداية من الصفحة بعد انتهاء اختفائها (لا تنتظر البيانات)
 // حدث animationend ينتقل من الأبناء (الشعار والعنوان) إلى الأب، لذلك نتحقق أن الحركة هي حركة الشاشة نفسها
+/* ---------- التدريبات (اختبارات الدفعة) ---------- */
+let quizRun = null;      // التدريب الذي يحله الطالب الآن
+let quizEditing = null;  // معرّف التدريب الذي تعدّله الإدارة، أو null لتدريب جديد
+let adminQuizzes = [];   // تدريبات الإدارة مع الإجابات الصحيحة
+const QUIZ_LABELS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+const QUIZ_LATIN = { A: 'أ', B: 'ب', C: 'ج', D: 'د', E: 'هـ', F: 'و' };
+
+function initQuiz() {
+  $('#categoryChips').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-quiz]')) return;
+    openQuizList();
+  });
+  $('#quizListBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-quiz-id]');
+    if (btn) openQuiz(btn.dataset.quizId);
+  });
+  $('#quizBody').addEventListener('click', (e) => {
+    if (!quizRun) {
+      if (e.target.closest('[data-quiz-back]')) openQuizList();
+      return;
+    }
+    const choice = e.target.closest('[data-choice]');
+    if (choice) {
+      quizRun.answers[quizRun.index] = Number(choice.dataset.choice);
+      renderQuizQuestion();
+      return;
+    }
+    if (e.target.closest('#quizNext')) {
+      if (quizRun.answers[quizRun.index] === undefined) return;
+      if (quizRun.index < quizRun.quiz.questions.length - 1) {
+        quizRun.index++;
+        renderQuizQuestion();
+      } else {
+        submitQuiz();
+      }
+      return;
+    }
+    if (e.target.closest('[data-quiz-back]')) openQuizList();
+  });
+}
+
+async function openQuizList() {
+  const body = $('#quizListBody');
+  body.innerHTML = '<p class="muted center">جاري التحميل…</p>';
+  openModal('quizListModal');
+  const { data, error } = await sb.rpc('list_quizzes');
+  if (error) {
+    body.innerHTML = '';
+    return toast('تعذّر تحميل التدريبات');
+  }
+  const quizzes = data || [];
+  body.innerHTML = quizzes.length
+    ? quizzes.map((q) => `<button type="button" class="book-subject" data-quiz-id="${esc(q.id)}">${esc(q.title)}<span>${q.question_count} أسئلة</span></button>`).join('')
+    : '<p class="book-empty">لا توجد تدريبات بعد، قريباً.</p>';
+}
+
+async function openQuiz(id) {
+  closeModal('quizListModal');
+  $('#quizTitle').textContent = 'التدريب';
+  $('#quizBody').innerHTML = '<p class="muted center">جاري التحميل…</p>';
+  openModal('quizModal');
+  const { data, error } = await sb.rpc('get_quiz', { p_quiz_id: id });
+  if (error || !data) {
+    $('#quizBody').innerHTML = '';
+    return toast('تعذّر فتح التدريب');
+  }
+  quizRun = { quiz: data, index: 0, answers: [], name: '' };
+  renderQuizIntro();
+}
+
+function renderQuizIntro() {
+  const { quiz } = quizRun;
+  $('#quizTitle').textContent = quiz.title;
+  $('#quizBody').innerHTML = `
+    ${quiz.description ? `<p class="quiz-desc">${esc(quiz.description)}</p>` : ''}
+    <form id="quizNameForm" class="quiz-name-form">
+      <label class="field">
+        <span>اسمك</span>
+        <input type="text" name="studentName" required minlength="2" maxlength="60" placeholder="اكتب اسمك" autocomplete="name" />
+      </label>
+      <p class="muted small">عدد الأسئلة: ${quiz.questions.length}</p>
+      <button type="submit" class="btn-primary">ابدأ التدريب</button>
+    </form>`;
+  $('#quizNameForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = e.target.elements.studentName.value.trim();
+    if (name.length < 2) return toast('اكتب اسمك (حرفان على الأقل)');
+    quizRun.name = name;
+    quizRun.index = 0;
+    renderQuizQuestion();
+  });
+}
+
+function renderQuizQuestion() {
+  const { quiz, index, answers } = quizRun;
+  const q = quiz.questions[index];
+  const total = quiz.questions.length;
+  const selected = answers[index];
+  const last = index === total - 1;
+  $('#quizBody').innerHTML = `
+    <p class="quiz-progress">السؤال ${index + 1} من ${total}</p>
+    <div class="quiz-bar"><span style="width:${(index / total) * 100}%"></span></div>
+    <p class="quiz-question">${esc(q.question)}</p>
+    <div class="quiz-choices">
+      ${q.choices.map((c, i) => `<button type="button" class="quiz-choice${selected === i ? ' selected' : ''}" data-choice="${i}">${esc(c)}</button>`).join('')}
+    </div>
+    <div class="quiz-nav">
+      <button type="button" class="btn-primary" id="quizNext" ${selected === undefined ? 'disabled' : ''}>${last ? 'إنهاء وعرض النتيجة' : 'التالي'}</button>
+    </div>`;
+}
+
+async function submitQuiz() {
+  const { quiz, answers, name } = quizRun;
+  $('#quizBody').innerHTML = '<p class="muted center">جاري تسليم الإجابات…</p>';
+  const { data, error } = await sb.rpc('submit_quiz', { p_quiz_id: quiz.id, p_name: name, p_answers: answers });
+  if (error || !data) {
+    renderQuizQuestion();
+    return toast('تعذّر التسليم، حاول مرة أخرى' + (error ? ': ' + error.message : ''), 5000);
+  }
+  quizRun = null;
+  renderQuizResult(data, name);
+}
+
+function renderQuizResult(res, name) {
+  const pct = res.total ? Math.round((res.score / res.total) * 100) : 0;
+  const review = res.results.map((r, i) => `
+    <div class="quiz-review ${r.is_correct ? 'ok' : 'bad'}">
+      <p class="quiz-review-q">${i + 1}. ${esc(r.question)}</p>
+      <p>إجابتك: ${esc(r.choices[r.your_index])} ${r.is_correct ? '✅' : '❌'}</p>
+      ${r.is_correct ? '' : `<p>الإجابة الصحيحة: ${esc(r.choices[r.correct_index])}</p>`}
+      ${r.explanation ? `<p class="quiz-explain">💡 ${esc(r.explanation)}</p>` : ''}
+    </div>`).join('');
+  $('#quizTitle').textContent = 'النتيجة';
+  $('#quizBody').innerHTML = `
+    <div class="quiz-result">
+      <p class="quiz-result-name">${esc(name)}</p>
+      <p class="quiz-result-score">${res.score} من ${res.total}</p>
+      <p class="muted">${pct}%</p>
+    </div>
+    ${review}
+    <div class="quiz-nav">
+      <button type="button" class="btn-ghost" data-quiz-back="1">رجوع للتدريبات</button>
+    </div>`;
+}
+
+/* ---- الإدارة: إضافة التدريبات بنص بسيط ---- */
+// صيغة كل سؤال (تفصل الأسئلة بسطر فارغ):
+// السؤال: ...
+// أ) ...
+// ب) ...
+// الصحيح: ب
+// الشرح: ... (اختياري)
+function parseQuizQuestions(text) {
+  const blocks = text.replace(/\r/g, '').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  if (!blocks.length) throw new Error('أضف سؤالاً واحداً على الأقل');
+  const normLabel = (s) => (QUIZ_LATIN[s.toUpperCase()] || s).replace(/[\)\.]$/, '');
+  return blocks.map((block, n) => {
+    const fail = (msg) => { throw new Error(`السؤال ${n + 1}: ${msg}`); };
+    let question = '';
+    let correctLabel = null;
+    let explanation = '';
+    const choices = [];
+    for (const raw of block.split('\n').map((l) => l.trim()).filter(Boolean)) {
+      let m;
+      if ((m = raw.match(/^السؤال\s*[:：]\s*(.+)$/))) question = m[1].trim();
+      else if ((m = raw.match(/^(أ|ب|ج|د|هـ|و|A|B|C|D|E|F)\s*[\)\.]\s*(.+)$/))) choices.push({ label: normLabel(m[1]), text: m[2].trim() });
+      else if ((m = raw.match(/^الصحيح\s*[:：]\s*(\S+)/))) correctLabel = normLabel(m[1]);
+      else if ((m = raw.match(/^الشرح\s*[:：]\s*(.+)$/))) explanation = m[1].trim();
+      else if (!question && !choices.length) question = raw;
+      else fail(`سطر غير مفهوم: ${raw}`);
+    }
+    if (!question) fail('اكتب نص السؤال');
+    if (choices.length < 2) fail('أضف خيارين على الأقل');
+    if (choices.length > QUIZ_LABELS.length) fail('الحد الأقصى ' + QUIZ_LABELS.length + ' خيارات');
+    if (new Set(choices.map((c) => c.label)).size !== choices.length) fail('تكرار في حروف الخيارات');
+    const correct_index = choices.findIndex((c) => c.label === correctLabel);
+    if (correct_index < 0) fail('حدّد الإجابة الصحيحة بسطر "الصحيح: ..."');
+    return { question, choices: choices.map((c) => c.text), correct_index, explanation: explanation || null };
+  });
+}
+
+function quizToText(questions) {
+  return questions.map((q) => [
+    `السؤال: ${q.question}`,
+    ...q.choices.map((c, i) => `${QUIZ_LABELS[i]}) ${c}`),
+    `الصحيح: ${QUIZ_LABELS[q.correct_index]}`,
+    q.explanation ? `الشرح: ${q.explanation}` : null,
+  ].filter(Boolean).join('\n')).join('\n\n');
+}
+
+function resetQuizForm() {
+  quizEditing = null;
+  $('#quizForm').reset();
+  $('#quizCancelEdit').hidden = true;
+  $('#quizSave').textContent = 'حفظ التدريب';
+}
+
+async function loadQuizAdmin() {
+  const list = $('#quizAdminList');
+  if (!adminKey) { list.innerHTML = ''; return; }
+  list.innerHTML = '<p class="muted center">جاري التحميل…</p>';
+  const { data, error } = await sb.rpc('admin_list_quizzes', { p_key: adminKey });
+  if (error) {
+    list.innerHTML = '';
+    return toast('تعذّر تحميل التدريبات: ' + error.message);
+  }
+  adminQuizzes = data || [];
+  list.innerHTML = adminQuizzes.length
+    ? adminQuizzes.map((q) => `
+      <div class="admin-row" data-quiz-id="${esc(q.id)}">
+        <div class="admin-info">
+          <strong>${esc(q.title)}</strong>
+          <small>${q.questions.length} سؤال · ${q.attempts} محاولة</small>
+        </div>
+        <div class="admin-actions">
+          <button type="button" data-quiz-act="results">النتائج</button>
+          <button type="button" data-quiz-act="edit">تعديل</button>
+          <button type="button" class="danger" data-quiz-act="delete">حذف</button>
+        </div>
+      </div>`).join('')
+    : '<p class="muted center">لا توجد تدريبات بعد.</p>';
+}
+
+async function onQuizSave(e) {
+  e.preventDefault();
+  const form = e.target;
+  const title = form.elements.title.value.trim();
+  const description = form.elements.description.value.trim();
+  let questions;
+  try {
+    questions = parseQuizQuestions(form.elements.questions.value);
+  } catch (err) {
+    return toast(err.message, 5000);
+  }
+  const btn = $('#quizSave');
+  btn.disabled = true;
+  const { error } = await sb.rpc('admin_save_quiz', {
+    p_key: adminKey,
+    p_id: quizEditing,
+    p_title: title,
+    p_description: description,
+    p_questions: questions,
+  });
+  btn.disabled = false;
+  if (error) return toast('تعذّر الحفظ: ' + error.message, 5000);
+  toast('تم حفظ التدريب ✅');
+  resetQuizForm();
+  loadQuizAdmin();
+}
+
+async function onQuizAdminClick(e) {
+  const btn = e.target.closest('[data-quiz-act]');
+  if (!btn) return;
+  const row = btn.closest('[data-quiz-id]');
+  const quiz = adminQuizzes.find((q) => q.id === row.dataset.quizId);
+  if (!quiz) return;
+  const act = btn.dataset.quizAct;
+
+  if (act === 'edit') {
+    quizEditing = quiz.id;
+    const f = $('#quizForm').elements;
+    f.title.value = quiz.title;
+    f.description.value = quiz.description || '';
+    f.questions.value = quizToText(quiz.questions);
+    $('#quizSave').textContent = 'حفظ التعديل';
+    $('#quizCancelEdit').hidden = false;
+    $('#quizForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (act === 'delete') {
+    if (!confirm('حذف التدريب مع كل نتائجه نهائياً؟')) return;
+    const { data, error } = await sb.rpc('admin_delete_quiz', { p_key: adminKey, p_id: quiz.id });
+    if (error || !data) return toast('تعذّر الحذف' + (error ? ': ' + error.message : ''));
+    toast('تم الحذف 🗑️');
+    if (quizEditing === quiz.id) resetQuizForm();
+    $('#quizAttemptsBox').innerHTML = '';
+    loadQuizAdmin();
+  } else if (act === 'results') {
+    loadQuizAttempts(quiz);
+  }
+}
+
+async function loadQuizAttempts(quiz) {
+  const box = $('#quizAttemptsBox');
+  box.innerHTML = '<p class="muted center">جاري التحميل…</p>';
+  const { data, error } = await sb.rpc('admin_list_quiz_attempts', { p_key: adminKey, p_quiz_id: quiz.id });
+  if (error) {
+    box.innerHTML = '';
+    return toast('تعذّر تحميل النتائج: ' + error.message);
+  }
+  const rows = (data || []).map((a) => {
+    const date = new Date(a.created_at).toLocaleString('ar', { dateStyle: 'short', timeStyle: 'short' });
+    return `
+      <div class="admin-row">
+        <div class="admin-info">
+          <strong>${esc(a.student_name)}</strong>
+          <small>${esc(date)}</small>
+        </div>
+        <div class="admin-actions"><span class="quiz-score-badge">${a.score} / ${a.total}</span></div>
+      </div>`;
+  }).join('');
+  box.innerHTML = `<h3 class="admin-sub">نتائج: ${esc(quiz.title)}</h3>`
+    + (rows || '<p class="muted center">لا توجد محاولات بعد.</p>');
+}
+
 document.getElementById('splash')?.addEventListener('animationend', (e) => {
   if (e.target === e.currentTarget) e.currentTarget.remove();
 });

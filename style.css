@@ -1830,3 +1830,31 @@ a.btn-sm {
   text-align: center;
   margin: 16px 0;
 }
+
+/* ---------- التدريبات ---------- */
+.quiz-body { display: flex; flex-direction: column; gap: 12px; }
+.quiz-desc { color: var(--muted); margin: 0; }
+.quiz-name-form { display: flex; flex-direction: column; gap: 12px; }
+.quiz-progress { margin: 0; color: var(--muted); font-size: 14px; }
+.quiz-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.quiz-bar span { display: block; height: 100%; background: var(--primary); transition: width .3s; }
+.quiz-question { font-size: 17px; font-weight: 700; margin: 6px 0; line-height: 1.7; }
+.quiz-choices { display: flex; flex-direction: column; gap: 8px; }
+.quiz-choice {
+  text-align: right; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: transparent; color: var(--text); font: inherit; cursor: pointer;
+}
+.quiz-choice.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+.quiz-nav { display: flex; justify-content: flex-start; margin-top: 6px; }
+.quiz-result { text-align: center; padding: 10px 0; }
+.quiz-result-name { margin: 0; font-weight: 700; }
+.quiz-result-score { margin: 4px 0; font-size: 28px; font-weight: 800; color: var(--primary); }
+.quiz-review { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.quiz-review.ok { border-color: #2e7d32; }
+.quiz-review.bad { border-color: #c62828; }
+.quiz-review p { margin: 4px 0; }
+.quiz-review-q { font-weight: 700; }
+.quiz-explain { color: var(--muted); }
+.quiz-admin-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.quiz-admin-form textarea { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.quiz-score-badge { font-weight: 700; color: var(--primary); }
