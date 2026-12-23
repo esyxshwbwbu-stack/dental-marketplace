@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=29" />
+  <link rel="stylesheet" href="style.css?v=30" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -323,6 +323,35 @@
     </div>
   </div>
 
+  <!-- طلب ملف -->
+  <div id="fileRequestModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fileRequestTitle">
+      <div class="sheet-head">
+        <h2 id="fileRequestTitle">📨 طلب ملف</h2>
+        <button class="icon-btn" data-close="fileRequestModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="fileRequestForm" class="feedback-form" novalidate>
+        <label>
+          المادة <span class="req">*</span>
+          <select name="subject" required></select>
+        </label>
+        <label>
+          اسم الملف المطلوب <span class="req">*</span>
+          <input name="item" type="text" maxlength="150" required placeholder="مثال: الشابتر 5 أو ملخص Enamel" />
+        </label>
+        <label>
+          ملاحظة
+          <textarea name="note" rows="3" maxlength="300" placeholder="اختياري"></textarea>
+        </label>
+        <label>
+          اسمك
+          <input name="name" type="text" maxlength="60" placeholder="اختياري" />
+        </label>
+        <button type="submit" class="btn-primary" id="fileRequestSubmit">إرسال الطلب</button>
+      </form>
+    </div>
+  </div>
+
   <!-- قائمة التدريبات -->
   <div id="quizListModal" class="modal" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="quizListTitle">
@@ -392,6 +421,9 @@
       <h3 class="admin-sub">آراء الطلاب</h3>
       <div id="feedbackAdminList" class="admin-list"></div>
 
+      <h3 class="admin-sub">📨 طلبات الملفات</h3>
+      <div id="fileRequestAdminList" class="admin-list"></div>
+
       <h3 class="admin-sub">📝 التدريبات</h3>
       <form id="quizForm" class="quiz-admin-form">
         <label class="field">
@@ -431,7 +463,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=42" defer></script>
+  <script src="app.js?v=43" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

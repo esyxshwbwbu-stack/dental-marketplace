@@ -1961,3 +1961,10 @@ a.btn-sm {
 .like-btn:disabled {
   opacity: 0.6;
 }
+
+
+/* زر طلب ملف */
+.request-file-btn {
+  width: 100%;
+  margin-top: 12px;
+}

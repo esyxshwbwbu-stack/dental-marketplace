@@ -308,7 +308,7 @@ function renderBooks() {
     $('#booksTitle').textContent = 'الملفات';
     body.innerHTML = BOOK_SUBJECTS.map((s, i) =>
       `<button type="button" class="book-subject" data-subject="${i}">${esc(s.name)}<span>${s.files.length ? s.files.length + ' ملفات' : 'قريباً'}</span></button>`
-    ).join('');
+    ).join('') + '<button type="button" class="btn-primary request-file-btn" id="openFileRequest">📨 طلب ملف</button>';
   } else if (booksSection === null) {
     // داخل المادة: خانتان، الشباتر والملخصات
     const s = BOOK_SUBJECTS[booksView];
@@ -341,6 +341,10 @@ function initBooks() {
     openModal('booksModal');
   });
   $('#booksBody').addEventListener('click', (e) => {
+    if (e.target.closest('#openFileRequest')) {
+      openFileRequest();
+      return;
+    }
     const subj = e.target.closest('[data-subject]');
     if (subj) {
       booksView = Number(subj.dataset.subject);
@@ -1191,6 +1195,7 @@ async function loadAdminList() {
     ? data.map(adminRowHTML).join('')
     : '<p class="muted center">لا توجد إعلانات.</p>';
   loadFeedbackList();
+  loadFileRequestAdmin();
   loadQuizAdmin();
 }
 
@@ -1227,6 +1232,77 @@ async function adminAction(e) {
   toast('تم التنفيذ ✅');
   await loadAdminList();
   reload(); // تحديث الصفحة العامة
+}
+
+/* ---------- طلب ملف ---------- */
+function openFileRequest() {
+  const select = document.querySelector('#fileRequestForm select[name="subject"]');
+  const options = BOOK_SUBJECTS.map((s) => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+  select.innerHTML = '<option value="">اختر المادة</option>' + options + '<option value="مادة أخرى">مادة أخرى</option>';
+  $('#fileRequestForm').reset();
+  openModal('fileRequestModal');
+}
+
+function initFileRequest() {
+  const form = $('#fileRequestForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const subject = form.elements.subject.value.trim();
+    const item = form.elements.item.value.trim();
+    const note = form.elements.note.value.trim();
+    const name = form.elements.name.value.trim();
+    if (!subject) return toast('اختر المادة');
+    if (item.length < 3) return toast('اكتب اسم الملف (3 أحرف على الأقل)');
+
+    const btn = $('#fileRequestSubmit');
+    btn.disabled = true;
+    const { error } = await sb.rpc('submit_file_request', { p_subject: subject, p_item: item, p_note: note, p_name: name });
+    btn.disabled = false;
+    if (error) return toast('تعذّر إرسال الطلب: ' + error.message, 4000, 'error');
+
+    closeModal('fileRequestModal');
+    toast('تم إرسال طلبك ✅');
+  });
+}
+
+async function loadFileRequestAdmin() {
+  const list = $('#fileRequestAdminList');
+  if (!adminKey) { list.innerHTML = ''; return; }
+  list.innerHTML = '<p class="muted center">جاري التحميل…</p>';
+  const { data, error } = await sb.rpc('admin_list_file_requests', { p_key: adminKey });
+  if (error) {
+    list.innerHTML = '';
+    return toast('تعذّر تحميل الطلبات: ' + error.message);
+  }
+  list.innerHTML = data.length
+    ? data.map(fileRequestRowHTML).join('')
+    : '<p class="muted center">لا توجد طلبات بعد.</p>';
+}
+
+function fileRequestRowHTML(r) {
+  const date = new Date(r.created_at).toLocaleString('ar', { dateStyle: 'short', timeStyle: 'short' });
+  return `
+    <div class="admin-row request-row" data-id="${esc(r.id)}">
+      <div class="admin-info">
+        <strong>${esc(r.item)}</strong>
+        <small>${esc(r.subject)} · ${esc(date)}${r.name ? ' · ' + esc(r.name) : ''}</small>
+        ${r.note ? `<p class="feedback-text">${esc(r.note)}</p>` : ''}
+      </div>
+      <div class="admin-actions">
+        <button type="button" class="danger" data-act="delete-request">حذف</button>
+      </div>
+    </div>`;
+}
+
+async function adminRequestAction(e) {
+  const btn = e.target.closest('[data-act="delete-request"]');
+  if (!btn) return;
+  if (!confirm('حذف هذا الطلب؟')) return;
+  const id = btn.closest('.request-row').dataset.id;
+  const { data, error } = await sb.rpc('admin_delete_file_request', { p_key: adminKey, p_id: id });
+  if (error || !data) return toast('تعذّر الحذف' + (error ? ': ' + error.message : ''));
+  toast('تم الحذف 🗑️');
+  loadFileRequestAdmin();
 }
 
 /* ---------- آراء الطلاب ---------- */
@@ -1473,6 +1549,8 @@ function init() {
   initTheme();
   initPalette();
   initFeedback();
+  initFileRequest();
+  $('#fileRequestAdminList').addEventListener('click', adminRequestAction);
   initContactAdmin();
   initFooter();
   // نافذة الترحيب عند كل تحميل للصفحة
