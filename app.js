@@ -169,6 +169,9 @@ const BOOK_SUBJECTS = [
       { title: 'ملخص الشابتر الثالث (الفصل 3: الخصائص الميكانيكية (الجزء 2))', url: 'https://drive.google.com/file/d/1En48RhMt9X3MM7WrZllmuBeVcqDsEbbN/view' },
       { title: 'ملخص الشابتر الرابع (الفصل 4: الجبس ومواد الموديلات)', url: 'https://drive.google.com/file/d/1WcDWUJo_EBdlmDyEXg_33A4rKZazkawL/view' },
       { title: 'ملخص الشابتر الخامس (الفصل 5: مواد القوالب (Investment))', url: 'https://drive.google.com/file/d/1YJClBNKpPpbBIGkN1Pqy8EWRhmrG2U-f/view' },
+      { title: 'ملخص الشابتر السادس (الفصل 6: مواد الطبعات (Impression))', url: 'https://drive.google.com/file/d/195ZpVt2wRAaGQ45lPy30OBeE6wHc-nVQ/view' },
+      { title: 'ملخص الشابتر السابع (الفصل 7: الشموع (Dental Waxes))', url: 'https://drive.google.com/file/d/1922xNshecQnIk7BID16qIgKkvurTVzyx/view' },
+      { title: 'ملخص الشابتر الثامن (الفصل 8: الشموع (شرائح))', url: 'https://drive.google.com/file/d/1WaUZKfvh9C5NQASbqedq7LDT-jVNqqvb/view' },
     ],
   },
   {
@@ -275,6 +278,12 @@ const BOOK_SUBJECTS = [
       { title: 'الشابتر الثاني', url: 'https://drive.google.com/file/d/170vMc6guJ54fxZ5FFPfxmVolIlld_NG9/view' },
       { title: 'الشابتر الثالث', url: 'https://drive.google.com/file/d/1TMosIwnYxpA_J1W15ky0kXCYHgZ9IKV6/view' },
       { title: 'الشابتر الرابع', url: 'https://drive.google.com/file/d/1rb8v2IQjYeDnmomQqkS_P8uOtUgP1Aw7/view' },
+    ],
+    summaries: [
+      { title: 'ملخص الشابتر الأول', url: 'https://drive.google.com/file/d/1fb7t8AhK1544d4HMgpVTWnDgJSS06lsr/view' },
+      { title: 'ملخص الشابتر الثاني', url: 'https://drive.google.com/file/d/1NytYfeYCkVbxBfJK9nIWh5zLb1kSqtaH/view' },
+      { title: 'ملخص الشابتر الثالث', url: 'https://drive.google.com/file/d/17OPrwAdPCAWh8-qz15SoW2CDLHC2ZjQp/view' },
+      { title: 'ملخص الشابتر الرابع', url: 'https://drive.google.com/file/d/1N7arZ8uNhzycZX_oD2gtGIpCji9ThJHw/view' },
     ],
   },
 ];
