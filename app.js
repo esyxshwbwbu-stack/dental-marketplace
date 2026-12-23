@@ -235,6 +235,16 @@ const BOOK_SUBJECTS = [
       { title: 'الشابتر الثالث عشر', url: 'https://drive.google.com/file/d/1b8vnpyS5V3kHghLEk6ABbSkQ9prWTtpj/view' },
       { title: 'الشابتر الرابع عشر', url: 'https://drive.google.com/file/d/1uy9oz1KmUx23r6HCXWBXramI8_61Pd4X/view' },
     ],
+    summaries: [
+      { title: 'ملخص الشابتر الأول', url: 'https://drive.google.com/file/d/1BQtQ5gakA1H_IQE9svYLjdMH5n_FJ4zg/view' },
+      { title: 'ملخص الشابتر الثاني والثالث', url: 'https://drive.google.com/file/d/1GCTStRYGt2zG-pQDmFI_YOf11Ymarddu/view' },
+      { title: 'ملخص الشابتر الرابع والخامس', url: 'https://drive.google.com/file/d/1kJfUzzYiBl5QLL2XSBN0WeusNf6nPCW7/view' },
+      { title: 'ملخص الشابتر السادس', url: 'https://drive.google.com/file/d/1V93L6yp8KN7yZru4W0UQscJamQcFOBdp/view' },
+      { title: 'ملخص الشابتر السابع', url: 'https://drive.google.com/file/d/1oBlEOBe8PeMeR5nM34ee3D5dQrhcWqug/view' },
+      { title: 'ملخص الشابتر الثامن والتاسع', url: 'https://drive.google.com/file/d/1MMJPt4O9AoYgZiB-BKzqP9Vxrk6i2vmN/view' },
+      { title: 'ملخص الشابتر العاشر والحادي عشر', url: 'https://drive.google.com/file/d/1g0dU_WNtofNxLoy5PfyMpBsed76aA15M/view' },
+      { title: 'ملخص الشابتر الثاني عشر', url: 'https://drive.google.com/file/d/1wALjFyOc5BlJsiV_WwjK4U9YWMxiam_Z/view' },
+    ],
   },
   {
     name: 'Physiology',
