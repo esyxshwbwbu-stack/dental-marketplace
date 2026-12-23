@@ -174,6 +174,14 @@ const BOOK_SUBJECTS = [
       { title: 'Dental Pulp', url: 'https://drive.google.com/file/d/111epRpYrwJIOSp3dCZf9wwXyigIgyJb3/view' },
       { title: 'Periodontal Ligament (PDL)', url: 'https://drive.google.com/file/d/1HOGbnwjOIcbInGUlGZd8UHNfSsKB_OO_/view' },
     ],
+    summaries: [
+      { title: 'ملخص Odontogenesis', url: 'https://drive.google.com/file/d/1EVMka7ExUV4o0eWPhiGnL0DIfIoZWlJE/view' },
+      { title: 'ملخص Enamel', url: 'https://drive.google.com/file/d/1zyjqp82uG_4vzSbECrVv5ry62nPoLsLj/view' },
+      { title: 'ملخص Dentin', url: 'https://drive.google.com/file/d/1abxVxsThreYRAuJF-f008OC7htLvB9sF/view' },
+      { title: 'ملخص Cementum', url: 'https://drive.google.com/file/d/1NzqfXzjYvpPd6ESvE9tJUF6RFouDx3Uw/view' },
+      { title: 'ملخص Dental Pulp', url: 'https://drive.google.com/file/d/1PQ2ijc26x-c03FLokGVRF8ZPCRX6nBCs/view' },
+      { title: 'ملخص Periodontal Ligament (PDL)', url: 'https://drive.google.com/file/d/1eS1S_7VAUQsM4aqqPzy5caIGduwwWrHU/view' },
+    ],
   },
   {
     name: 'Head and Neck Anatomy',
@@ -237,7 +245,8 @@ const BOOK_SUBJECTS = [
     ],
   },
 ];
-let booksView = null; // null = قائمة المواد، ورقم = مادة مفتوحة
+let booksView = null;    // null = قائمة المواد، ورقم = مادة مفتوحة
+let booksSection = null; // null = اختيار (الشباتر / الملخصات)، أو 'chapters' / 'summaries'
 
 function renderBooks() {
   const body = $('#booksBody');
@@ -248,12 +257,25 @@ function renderBooks() {
     body.innerHTML = BOOK_SUBJECTS.map((s, i) =>
       `<button type="button" class="book-subject" data-subject="${i}">${esc(s.name)}<span>${s.files.length ? s.files.length + ' ملفات' : 'قريباً'}</span></button>`
     ).join('');
-  } else {
+  } else if (booksSection === null) {
+    // داخل المادة: خانتان، الشباتر والملخصات
     const s = BOOK_SUBJECTS[booksView];
     back.hidden = false;
     $('#booksTitle').textContent = s.name;
-    body.innerHTML = s.files.length
-      ? s.files.map((f) => `<a class="book-file" href="${esc(f.url)}" target="_blank" rel="noopener">📄 ${esc(f.title)}</a>`).join('')
+    body.innerHTML = [
+      ['chapters', '📘 الشباتر', s.files.length],
+      ['summaries', '📝 الملخصات', (s.summaries || []).length],
+    ].map(([key, label, n]) =>
+      `<button type="button" class="book-subject" data-section="${key}">${label}<span>${n ? n + ' ملفات' : 'قريباً'}</span></button>`
+    ).join('');
+  } else {
+    // داخل خانة معينة: قائمة الملفات
+    const s = BOOK_SUBJECTS[booksView];
+    const files = booksSection === 'chapters' ? s.files : (s.summaries || []);
+    back.hidden = false;
+    $('#booksTitle').textContent = `${s.name} - ${booksSection === 'chapters' ? 'الشباتر' : 'الملخصات'}`;
+    body.innerHTML = files.length
+      ? files.map((f) => `<a class="book-file" href="${esc(f.url)}" target="_blank" rel="noopener">📄 ${esc(f.title)}</a>`).join('')
       : '<p class="book-empty">لا توجد ملفات بعد، قريباً.</p>';
   }
 }
@@ -262,17 +284,27 @@ function initBooks() {
   $('#categoryChips').addEventListener('click', (e) => {
     if (!e.target.closest('[data-files]')) return;
     booksView = null;
+    booksSection = null;
     renderBooks();
     openModal('booksModal');
   });
   $('#booksBody').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-subject]');
-    if (!btn) return;
-    booksView = Number(btn.dataset.subject);
-    renderBooks();
+    const subj = e.target.closest('[data-subject]');
+    if (subj) {
+      booksView = Number(subj.dataset.subject);
+      booksSection = null;
+      renderBooks();
+      return;
+    }
+    const sec = e.target.closest('[data-section]');
+    if (sec) {
+      booksSection = sec.dataset.section;
+      renderBooks();
+    }
   });
   $('#booksBack').addEventListener('click', () => {
-    booksView = null;
+    if (booksSection !== null) booksSection = null;
+    else booksView = null;
     renderBooks();
   });
 }
