@@ -1708,7 +1708,7 @@ async function loadQuizAdmin() {
       <div class="admin-row" data-quiz-id="${esc(q.id)}">
         <div class="admin-info">
           <strong>${esc(q.title)}</strong>
-          <small>${q.questions.length} سؤال · ${q.attempts} محاولة</small>
+          <small>${q.questions.length} سؤال · ${q.attempts} محاولة · ${q.available_local ? '⏳ يظهر للطلاب من ' + esc(q.available_local.replace('T', ' ')) : '✅ ظاهر للطلاب'}</small>
         </div>
         <div class="admin-actions">
           <button type="button" data-quiz-act="results">النتائج</button>
@@ -1738,6 +1738,7 @@ async function onQuizSave(e) {
     p_title: title,
     p_description: description,
     p_questions: questions,
+    p_available_from: form.elements.availableFrom.value || null,
   });
   btn.disabled = false;
   if (error) return toast('تعذّر الحفظ: ' + error.message, 5000);
@@ -1760,6 +1761,7 @@ async function onQuizAdminClick(e) {
     f.title.value = quiz.title;
     f.description.value = quiz.description || '';
     f.questions.value = quizToText(quiz.questions);
+    f.availableFrom.value = quiz.available_local || '';
     $('#quizSave').textContent = 'حفظ التعديل';
     $('#quizCancelEdit').hidden = false;
     $('#quizForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
