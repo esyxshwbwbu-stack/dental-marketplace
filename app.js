@@ -1173,6 +1173,46 @@ function adminRowHTML(it) {
     </div>`;
 }
 
+/* ---------- شريط الإعلانات ---------- */
+const NOTICE_KEY = 'dm_notice_dismissed';
+
+async function loadNotice() {
+  const bar = $('#noticeBar');
+  const { data, error } = await sb.rpc('get_notice');
+  if (error || !data) { bar.hidden = true; return; }
+  let dismissed = null;
+  try { dismissed = localStorage.getItem(NOTICE_KEY); } catch (err) { dismissed = null; }
+  if (dismissed === data) { bar.hidden = true; return; }
+  $('#noticeText').textContent = data;
+  bar.dataset.message = data;
+  bar.hidden = false;
+}
+
+function initNotice() {
+  $('#noticeClose').addEventListener('click', () => {
+    try { localStorage.setItem(NOTICE_KEY, $('#noticeBar').dataset.message || ''); } catch (err) { /* بدون تخزين */ }
+    $('#noticeBar').hidden = true;
+  });
+
+  $('#noticeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = e.target.elements.message.value.trim();
+    const btn = $('#noticeSave');
+    btn.disabled = true;
+    const { error } = await sb.rpc('admin_set_notice', { p_key: adminKey, p_message: message });
+    btn.disabled = false;
+    if (error) return toast('تعذّر الحفظ: ' + error.message, 4000, 'error');
+    toast(message ? 'تم حفظ الشريط 📢' : 'تم إخفاء الشريط');
+    loadNotice();
+  });
+}
+
+async function loadNoticeAdmin() {
+  if (!adminKey) return;
+  const { data } = await sb.rpc('get_notice');
+  $('#noticeForm').elements.message.value = data || '';
+}
+
 async function loadAdminList() {
   const list = $('#adminList');
   list.innerHTML = '<p class="muted center">جاري التحميل…</p>';
@@ -1196,6 +1236,7 @@ async function loadAdminList() {
     : '<p class="muted center">لا توجد إعلانات.</p>';
   loadFeedbackList();
   loadFileRequestAdmin();
+  loadNoticeAdmin();
   loadQuizAdmin();
 }
 
@@ -1550,6 +1591,7 @@ function init() {
   initPalette();
   initFeedback();
   initFileRequest();
+  initNotice();
   $('#fileRequestAdminList').addEventListener('click', adminRequestAction);
   initContactAdmin();
   initFooter();
@@ -1725,6 +1767,7 @@ function init() {
   }
 
   // تحميل الصفحة الأولى، ثم فتح الإعلان المذكور في الرابط إن وُجد
+  loadNotice();
   loadPage().then(openFromUrl);
 }
 

@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="style.css?v=31" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -61,6 +61,11 @@
     </div>
     <input id="search" class="search" type="search" placeholder="ابحث عن أداة، مستلزم، كتاب…" autocomplete="off" />
   </header>
+
+  <div id="noticeBar" class="notice-bar" hidden>
+    <span id="noticeText"></span>
+    <button id="noticeClose" type="button" aria-label="إغلاق الشريط">✕</button>
+  </div>
 
   <nav id="categoryChips" class="chips" aria-label="التصنيفات"></nav>
 
@@ -416,6 +421,12 @@
         <h2 id="adminHeading">لوحة الإدارة</h2>
         <button class="icon-btn" data-close="adminModal" aria-label="إغلاق">✕</button>
       </div>
+      <h3 class="admin-sub">📢 شريط الإعلانات</h3>
+      <form id="noticeForm" class="feedback-form">
+        <textarea name="message" rows="2" maxlength="200" placeholder="اكتب رسالة قصيرة، واتركه فاضي لإخفاء الشريط"></textarea>
+        <button type="submit" class="btn-primary" id="noticeSave">حفظ الشريط</button>
+      </form>
+
       <label class="admin-filter"><input type="checkbox" id="adminPendingOnly" /> بانتظار الموافقة فقط</label>
       <div id="adminList" class="admin-list"></div>
       <h3 class="admin-sub">آراء الطلاب</h3>
@@ -463,7 +474,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=43" defer></script>
+  <script src="app.js?v=44" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>
