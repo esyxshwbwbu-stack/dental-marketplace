@@ -270,6 +270,16 @@ const BOOK_SUBJECTS = [
       { title: 'الشابتر السابع', url: 'https://drive.google.com/file/d/1PiYopPstQ7OsLR8LDbiAy8BzG1EXO0Qb/view' },
       { title: 'الشابتر الثامن', url: 'https://drive.google.com/file/d/1gW4a_CBmPhYoTGbkN24VnQtVvIS8TREB/view' },
     ],
+    summaries: [
+      { title: 'ملخص الشابتر الأول', url: 'https://drive.google.com/file/d/1Uo7TWEgj5JjZ06rlHMjFBzrmyCjeRcfS/view' },
+      { title: 'ملخص الشابتر الثاني', url: 'https://drive.google.com/file/d/1eBEaVoZNsOkU1urzMhh8mqH4hUlaGDc1/view' },
+      { title: 'ملخص الشابتر الثالث', url: 'https://drive.google.com/file/d/1ZbNeC2wZBaGWY7N22ZHA2WfAHjqwgek7/view' },
+      { title: 'ملخص الشابتر الرابع', url: 'https://drive.google.com/file/d/1EI6blE2UBBBZ2yrEjZDGLo3vMt6QXXa0/view' },
+      { title: 'ملخص الشابتر الخامس', url: 'https://drive.google.com/file/d/1ISxZJX6mEE6SovWOhSuslHMiMUzhIiq1/view' },
+      { title: 'ملخص الشابتر السادس', url: 'https://drive.google.com/file/d/1-jIeSOHLkxHOH6gkhydnrsD0xiVQjZQM/view' },
+      { title: 'ملخص الشابتر السابع', url: 'https://drive.google.com/file/d/12Agn2H16N50YKIV9HBKjbuC4VHtRd_zJ/view' },
+      { title: 'ملخص الشابتر الثامن', url: 'https://drive.google.com/file/d/1Aj7hRXDhqedW8qTe9Yo1UXB5uwLp4Jp5/view' },
+    ],
   },
   {
     name: 'Biochemistry',
