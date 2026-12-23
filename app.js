@@ -8,7 +8,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // ====================================================
 
 const BUCKET = 'listing-images';
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 const MAX_IMAGE_MB = 5;
 const MAX_IMAGES = 3; // أقصى عدد صور للإعلان الواحد
 const CURRENCY = '₪';
