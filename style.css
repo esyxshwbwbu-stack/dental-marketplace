@@ -2065,3 +2065,10 @@ a.btn-sm {
   color: var(--primary);
   direction: ltr;
 }
+
+/* أكثر من سؤال في الصفحة الواحدة */
+.quiz-q-block + .quiz-q-block {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}

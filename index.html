@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=33" />
+  <link rel="stylesheet" href="style.css?v=34" />
   <!-- تطبيق الوضع الداكن فوراً قبل رسم الصفحة لتجنب الوميض -->
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -450,6 +450,14 @@
           <input type="datetime-local" name="availableFrom" />
         </label>
         <label class="field">
+          <span>مدة التايمر (بالدقائق)</span>
+          <input type="number" name="timerMinutes" min="1" max="180" value="5" required />
+        </label>
+        <label class="field">
+          <span>عدد الأسئلة في الصفحة الواحدة</span>
+          <input type="number" name="perPage" min="1" max="50" value="1" required />
+        </label>
+        <label class="field">
           <span>الأسئلة</span>
           <textarea name="questions" rows="10" required placeholder="السؤال: ...&#10;أ) ...&#10;ب) ...&#10;ج) ...&#10;الصحيح: ب&#10;الشرح: ... (اختياري)&#10;&#10;السؤال: (سؤال ثانٍ بعد سطر فارغ)"></textarea>
         </label>
@@ -474,7 +482,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=47" defer></script>
+  <script src="app.js?v=50" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>
