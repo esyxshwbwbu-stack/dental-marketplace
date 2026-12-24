@@ -140,6 +140,10 @@ function openModal(id) {
 
 function closeModal(id) {
   $('#' + id).hidden = true;
+  if (id === 'quizModal' && quizRun && quizRun.timer) {
+    clearInterval(quizRun.timer);
+    quizRun.timer = null;
+  }
   if (id === 'detailModal') {
     state.current = null;
     state.ownerCode = null;
@@ -1890,6 +1894,8 @@ function renderQuizIntro() {
     quizRun.name = name;
     quizRun.studentId = studentId;
     quizRun.index = 0;
+    quizRun.endAt = Date.now() + 5 * 60 * 1000;
+    startQuizTimer();
     renderQuizQuestion();
   });
 }
@@ -1901,6 +1907,7 @@ function renderQuizQuestion() {
   const selected = answers[index];
   const last = index === total - 1;
   $('#quizBody').innerHTML = `
+    <p class="quiz-timer" id="quizTimer">⏱ 05:00</p>
     <p class="quiz-progress">السؤال ${index + 1} من ${total}</p>
     <div class="quiz-bar"><span style="width:${(index / total) * 100}%"></span></div>
     <p class="quiz-question">${esc(q.question)}</p>
@@ -1908,11 +1915,38 @@ function renderQuizQuestion() {
       ${q.choices.map((c, i) => `<button type="button" class="quiz-choice${selected === i ? ' selected' : ''}" data-choice="${i}">${esc(c)}</button>`).join('')}
     </div>
     <div class="quiz-nav">
-      <button type="button" class="btn-primary" id="quizNext" ${selected === undefined ? 'disabled' : ''}>${last ? 'إنهاء وعرض النتيجة' : 'التالي'}</button>
+      <button type="button" class="btn-primary" id="quizNext" ${selected === undefined ? 'disabled' : ''}>${last ? 'تسليم وإنهاء' : 'التالي'}</button>
     </div>`;
 }
 
+function startQuizTimer() {
+  clearInterval(quizRun.timer);
+  quizRun.timer = setInterval(tickQuizTimer, 1000);
+  tickQuizTimer();
+}
+
+function tickQuizTimer() {
+  if (!quizRun) return;
+  const left = Math.max(0, Math.ceil((quizRun.endAt - Date.now()) / 1000));
+  const el = document.getElementById('quizTimer');
+  if (el) el.textContent = '⏱ ' + String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+  if (left <= 0) {
+    clearInterval(quizRun.timer);
+    quizRun.timer = null;
+    timeUp();
+  }
+}
+
+function timeUp() {
+  if (!quizRun) return;
+  quizRun.answers = quizRun.quiz.questions.map((_, i) => (quizRun.answers[i] === undefined ? -1 : quizRun.answers[i]));
+  toast('انتهى الوقت، تم تسليم الإجابات');
+  submitQuiz();
+}
+
 async function submitQuiz() {
+  clearInterval(quizRun.timer);
+  quizRun.timer = null;
   const { quiz, answers, name, studentId } = quizRun;
   $('#quizBody').innerHTML = '<p class="muted center">جاري تسليم الإجابات…</p>';
   const { data, error } = await sb.rpc('submit_quiz', { p_quiz_id: quiz.id, p_name: name, p_answers: answers, p_device: getVoterId(), p_student_id: studentId });
@@ -1936,7 +1970,7 @@ function renderQuizResult(res, name) {
   const review = res.results.map((r, i) => `
     <div class="quiz-review ${r.is_correct ? 'ok' : 'bad'}">
       <p class="quiz-review-q">${i + 1}. ${esc(r.question)}</p>
-      <p>إجابتك: ${esc(r.choices[r.your_index])} ${r.is_correct ? '✅' : '❌'}</p>
+      <p>إجابتك: ${r.your_index >= 0 ? esc(r.choices[r.your_index]) : 'لم تُجب'} ${r.is_correct ? '✅' : '❌'}</p>
       ${r.is_correct ? '' : `<p>الإجابة الصحيحة: ${esc(r.choices[r.correct_index])}</p>`}
       ${r.explanation ? `<p class="quiz-explain">💡 ${esc(r.explanation)}</p>` : ''}
     </div>`).join('');
@@ -1947,10 +1981,7 @@ function renderQuizResult(res, name) {
       <p class="quiz-result-score">${res.score} من ${res.total}</p>
       <p class="muted">${pct}%</p>
     </div>
-    ${review}
-    <div class="quiz-nav">
-      <button type="button" class="btn-ghost" data-quiz-back="1">رجوع للتدريبات</button>
-    </div>`;
+    ${review}`;
 }
 
 /* ---- الإدارة: إضافة التدريبات بنص بسيط ---- */
