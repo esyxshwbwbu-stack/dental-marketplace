@@ -1829,11 +1829,32 @@ async function openQuizList() {
     : '<p class="book-empty">لا توجد تدريبات بعد، قريباً.</p>';
 }
 
+const QUIZ_DONE_KEY = 'dm_quiz_done';
+
+function getQuizDone() {
+  try {
+    const list = JSON.parse(localStorage.getItem(QUIZ_DONE_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function markQuizDone(id) {
+  const list = getQuizDone();
+  if (!list.includes(id)) list.push(id);
+  try { localStorage.setItem(QUIZ_DONE_KEY, JSON.stringify(list)); } catch (err) { /* بدون تخزين */ }
+}
+
 async function openQuiz(id) {
   closeModal('quizListModal');
   $('#quizTitle').textContent = 'التدريب';
-  $('#quizBody').innerHTML = '<p class="muted center">جاري التحميل…</p>';
   openModal('quizModal');
+  if (getQuizDone().includes(id)) {
+    $('#quizBody').innerHTML = '<p class="quiz-result">حللت هذا التدريب مسبقاً، ومحاولتك محفوظة. ✅</p>';
+    return;
+  }
+  $('#quizBody').innerHTML = '<p class="muted center">جاري التحميل…</p>';
   const { data, error } = await sb.rpc('get_quiz', { p_quiz_id: id });
   if (error || !data) {
     $('#quizBody').innerHTML = '';
@@ -1853,14 +1874,21 @@ function renderQuizIntro() {
         <span>اسمك</span>
         <input type="text" name="studentName" required minlength="2" maxlength="60" placeholder="اكتب اسمك" autocomplete="name" />
       </label>
+      <label class="field">
+        <span>الرقم الجامعي</span>
+        <input type="text" name="studentId" required minlength="4" maxlength="20" placeholder="الرقم الجامعي" inputmode="numeric" />
+      </label>
       <p class="muted small">عدد الأسئلة: ${quiz.questions.length}</p>
       <button type="submit" class="btn-primary">ابدأ التدريب</button>
     </form>`;
   $('#quizNameForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = e.target.elements.studentName.value.trim();
+    const studentId = e.target.elements.studentId.value.trim();
     if (name.length < 2) return toast('اكتب اسمك (حرفان على الأقل)');
+    if (!/^[0-9A-Za-z]{4,20}$/.test(studentId)) return toast('الرقم الجامعي غير صحيح (أرقام أو حروف، من 4 إلى 20)');
     quizRun.name = name;
+    quizRun.studentId = studentId;
     quizRun.index = 0;
     renderQuizQuestion();
   });
@@ -1885,13 +1913,20 @@ function renderQuizQuestion() {
 }
 
 async function submitQuiz() {
-  const { quiz, answers, name } = quizRun;
+  const { quiz, answers, name, studentId } = quizRun;
   $('#quizBody').innerHTML = '<p class="muted center">جاري تسليم الإجابات…</p>';
-  const { data, error } = await sb.rpc('submit_quiz', { p_quiz_id: quiz.id, p_name: name, p_answers: answers });
+  const { data, error } = await sb.rpc('submit_quiz', { p_quiz_id: quiz.id, p_name: name, p_answers: answers, p_device: getVoterId(), p_student_id: studentId });
+  if (error && error.message.includes('سبق وحليت')) {
+    markQuizDone(quiz.id);
+    quizRun = null;
+    $('#quizBody').innerHTML = '<p class="quiz-result">سبق وحللت هذا التدريب، ولا يُسمح بمحاولة ثانية. ✅</p>';
+    return;
+  }
   if (error || !data) {
     renderQuizQuestion();
     return toast('تعذّر التسليم، حاول مرة أخرى' + (error ? ': ' + error.message : ''), 5000);
   }
+  markQuizDone(quiz.id);
   quizRun = null;
   renderQuizResult(data, name);
 }
@@ -2069,7 +2104,7 @@ async function loadQuizAttempts(quiz) {
       <div class="admin-row">
         <div class="admin-info">
           <strong>${esc(a.student_name)}</strong>
-          <small>${esc(date)}</small>
+          <small>${a.student_id ? 'الرقم الجامعي: ' + esc(a.student_id) + ' · ' : ''}${esc(date)}</small>
         </div>
         <div class="admin-actions"><span class="quiz-score-badge">${a.score} / ${a.total}</span></div>
       </div>`;
