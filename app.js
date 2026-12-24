@@ -1132,6 +1132,8 @@ function initAdmin() {
   $('#quizCancelEdit').addEventListener('click', resetQuizForm);
   $('#quizAdminList').addEventListener('click', onQuizAdminClick);
   $('#quizAttemptsBox').addEventListener('click', onAttemptAdminClick);
+  window.addEventListener('online', retryPendingQuizzes);
+  setTimeout(retryPendingQuizzes, 2000);
 }
 
 async function openAdmin() {
@@ -1809,6 +1811,8 @@ function initQuiz() {
     const choice = e.target.closest('[data-choice]');
     if (choice) {
       quizRun.answers[Number(choice.dataset.q)] = Number(choice.dataset.choice);
+      quizRun.times[Number(choice.dataset.q)] = quizElapsedSeconds();
+      saveQuizDraft();
       choice.parentElement.querySelectorAll('.quiz-choice').forEach((b) => b.classList.toggle('selected', b === choice));
       $('#quizNext').disabled = !quizPageReady();
       return;
@@ -1863,13 +1867,27 @@ async function openQuiz(id) {
   closeModal('quizListModal');
   $('#quizTitle').textContent = 'التدريب';
   openModal('quizModal');
+  const draft = getQuizDrafts()[id];
+  if (draft && draft.pending) {
+    $('#quizBody').innerHTML = '<p class="muted center">جاري إرسال إجاباتك المحفوظة…</p>';
+    const data = await sendPendingQuiz(draft);
+    if (data) {
+      $('#quizTitle').textContent = 'النتيجة';
+      return renderQuizResult(data, draft.name);
+    }
+    $('#quizBody').innerHTML = data === null
+      ? '<p class="quiz-result">ما زال النت مقطوعاً. إجاباتك محفوظة وستُرسل عند رجوع النت. ⏳</p>'
+      : '';
+    return;
+  }
   $('#quizBody').innerHTML = '<p class="muted center">جاري التحميل…</p>';
   const { data, error } = await sb.rpc('get_quiz', { p_quiz_id: id });
   if (error || !data) {
     $('#quizBody').innerHTML = '';
     return toast('تعذّر فتح التدريب');
   }
-  quizRun = { quiz: data, index: 0, answers: [], name: '' };
+  if (draft) return resumeQuizDraft(data, draft);
+  quizRun = { quiz: data, index: 0, answers: [], times: [], name: '' };
   renderQuizIntro();
 }
 
@@ -1910,6 +1928,7 @@ function renderQuizIntro() {
     startQuizTimer();
     // إذا انتهى الوقت من قبل، يكون التسليم التلقائي بدأ
     if (quizRun === null || quizRun.timer === null) return;
+    saveQuizDraft();
     renderQuizQuestion();
   });
 }
@@ -1992,6 +2011,53 @@ function timeUp() {
   submitQuiz();
 }
 
+const QUIZ_DRAFTS_KEY = 'dm_quiz_drafts';
+
+function getQuizDrafts() {
+  try {
+    const o = JSON.parse(localStorage.getItem(QUIZ_DRAFTS_KEY));
+    return o && typeof o === 'object' ? o : {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function setQuizDrafts(o) {
+  try { localStorage.setItem(QUIZ_DRAFTS_KEY, JSON.stringify(o)); } catch (err) { /* بدون تخزين */ }
+}
+
+// يحفظ إجابات الطالب على جهازه (مع أوقاتها) حتى لو انقطع النت أو حدّث الصفحة
+function saveQuizDraft(pending = false) {
+  if (!quizRun || quizRun.preview) return;
+  const drafts = getQuizDrafts();
+  drafts[quizRun.quiz.id] = {
+    quizId: quizRun.quiz.id,
+    total: quizRun.quiz.questions.length,
+    name: quizRun.name,
+    studentId: quizRun.studentId,
+    answers: quizRun.answers,
+    times: quizRun.times,
+    pending,
+  };
+  setQuizDrafts(drafts);
+}
+
+function clearQuizDraft(id) {
+  const drafts = getQuizDrafts();
+  delete drafts[id];
+  setQuizDrafts(drafts);
+}
+
+// الوقت بالثواني من بداية التدريب (من ساعة الجهاز، وبدايته من السيرفر)
+function quizElapsedSeconds() {
+  const startedAt = quizRun.endAt - quizTimerMinutes() * 60000;
+  return Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+}
+
+function isNetworkError(error) {
+  return !navigator.onLine || /fetch|network|failed/i.test((error && error.message) || '');
+}
+
 async function submitQuiz() {
   clearInterval(quizRun.timer);
   quizRun.timer = null;
@@ -2005,13 +2071,21 @@ async function submitQuiz() {
     renderQuizResult({ score, total: results.length, results }, 'معاينة (لم تُحفظ)');
     return;
   }
-  const { quiz, answers, name, studentId } = quizRun;
+  const { quiz, name, studentId } = quizRun;
+  const answers = quiz.questions.map((_, i) => (quizRun.answers[i] === undefined ? -1 : quizRun.answers[i]));
+  const times = quiz.questions.map((_, i) => (Number.isInteger(quizRun.times[i]) ? quizRun.times[i] : null));
   $('#quizBody').innerHTML = '<p class="muted center">جاري تسليم الإجابات…</p>';
-  const { data, error } = await sb.rpc('submit_quiz', { p_quiz_id: quiz.id, p_name: name, p_answers: answers, p_device: getVoterId(), p_student_id: studentId });
+  const { data, error } = await sb.rpc('submit_quiz', { p_quiz_id: quiz.id, p_name: name, p_answers: answers, p_device: getVoterId(), p_student_id: studentId, p_times: times });
   if (error && error.message.includes('سبق وحليت')) {
     markQuizDone(quiz.id);
+    clearQuizDraft(quiz.id);
     quizRun = null;
     $('#quizBody').innerHTML = '<p class="quiz-result">سبق وحللت هذا التدريب، ولا يُسمح بمحاولة ثانية. ✅</p>';
+    return;
+  }
+  if (error && isNetworkError(error)) {
+    saveQuizDraft(true);
+    $('#quizBody').innerHTML = '<p class="quiz-result">انقطع النت أثناء التسليم. إجاباتك محفوظة على جهازك، وستُرسل تلقائياً عند رجوع النت. ⏳</p>';
     return;
   }
   if (error || !data) {
@@ -2019,8 +2093,63 @@ async function submitQuiz() {
     return toast('تعذّر التسليم، حاول مرة أخرى' + (error ? ': ' + error.message : ''), 5000);
   }
   markQuizDone(quiz.id);
+  clearQuizDraft(quiz.id);
   quizRun = null;
   renderQuizResult(data, name);
+}
+
+// إرسال تدريب محفوظ بسبب انقطاع النت. يرجع النتيجة، أو null إذا ما زال النت مقطوعاً، أو undefined عند خطأ آخر
+async function sendPendingQuiz(d) {
+  const answers = Array.from({ length: d.total }, (_, i) => (typeof d.answers[i] === 'number' ? d.answers[i] : -1));
+  const times = Array.from({ length: d.total }, (_, i) => (Number.isInteger((d.times || [])[i]) ? d.times[i] : null));
+  const { data, error } = await sb.rpc('submit_quiz', { p_quiz_id: d.quizId, p_name: d.name, p_answers: answers, p_device: getVoterId(), p_student_id: d.studentId, p_times: times });
+  if (error && isNetworkError(error)) return null;
+  clearQuizDraft(d.quizId);
+  if (error) {
+    if (error.message.includes('سبق وحليت')) markQuizDone(d.quizId);
+    toast('تعذّر إرسال تدريبك المحفوظ: ' + error.message, 5000);
+    return undefined;
+  }
+  markQuizDone(d.quizId);
+  return data;
+}
+
+// عند رجوع النت: يرسل التدريبات المحفوظة اللي ما انرسلت
+async function retryPendingQuizzes() {
+  if (quizRun || !navigator.onLine) return;
+  const pending = Object.values(getQuizDrafts()).filter((d) => d.pending);
+  for (const d of pending) {
+    const data = await sendPendingQuiz(d);
+    if (data) toast('تم إرسال تدريبك المحفوظ ✅');
+  }
+}
+
+// يستأنف تدريب بدأه الطالب قبل ما يحدّث الصفحة، والوقت الباقي من السيرفر
+async function resumeQuizDraft(quiz, d) {
+  const { data: res, error } = await sb.rpc('start_quiz_session', { p_quiz_id: quiz.id, p_name: d.name, p_student_id: d.studentId, p_device: getVoterId() });
+  if (error || !res) {
+    $('#quizBody').innerHTML = '';
+    return toast('تعذّر استئناف التدريب' + (error ? ': ' + error.message : ''), 5000);
+  }
+  if (res.allowed === false) {
+    clearQuizDraft(quiz.id);
+    quizRun = { quiz, index: 0, answers: [], times: [], name: '' };
+    return renderQuizIntro();
+  }
+  quizRun = {
+    quiz,
+    index: 0,
+    answers: (d.answers || []).map((v) => (typeof v === 'number' ? v : undefined)),
+    times: d.times || [],
+    name: d.name,
+    studentId: d.studentId,
+  };
+  quizRun.endAt = Date.now() + (Number(res.remaining) || 0) * 1000;
+  startQuizTimer();
+  if (quizRun === null || quizRun.timer === null) return;
+  const firstOpen = quiz.questions.findIndex((_, i) => quizRun.answers[i] === undefined);
+  quizRun.index = firstOpen < 0 ? quizPageCount() - 1 : Math.floor(firstOpen / quizPageSize());
+  renderQuizQuestion();
 }
 
 function renderQuizResult(res, name) {
@@ -2214,6 +2343,7 @@ function openQuizPreview(quiz) {
     key: quiz.questions,
     index: 0,
     answers: [],
+    times: [],
     name: '',
     preview: true,
   };
@@ -2280,16 +2410,23 @@ async function onAttemptAdminClick(e) {
   }
 }
 
+function fmtSeconds(sec) {
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+
 function showAttemptDetail(attempt) {
   const quiz = attemptsCurrent.quiz;
   const ans = attempt.answers || [];
   const items = quiz.questions.map((q, i) => {
     const your = ans[i] === undefined || ans[i] === null ? -1 : ans[i];
     const ok = your === q.correct_index;
+    const t = (attempt.answer_times || [])[i];
+    const when = Number.isInteger(t) ? `<p class="muted small">🕒 اختارها عند ${fmtSeconds(t)}${your === -1 ? ' (بعد انتهاء الوقت)' : ''}</p>` : '';
     return `
       <div class="quiz-review ${ok ? 'ok' : 'bad'}">
         <p class="quiz-review-q">${i + 1}. ${esc(q.question)}</p>
         <p>إجابته: ${your >= 0 ? esc(q.choices[your]) : 'لم يُجب'} ${ok ? '✅' : '❌'}</p>
+        ${when}
         ${ok ? '' : `<p>الإجابة الصحيحة: ${esc(q.choices[q.correct_index])}</p>`}
       </div>`;
   }).join('');
