@@ -1118,42 +1118,14 @@ async function reportListing() {
   toast('شكراً، تم استلام البلاغ وسيُراجع 🙏');
 }
 
-/* ---------- لوحة الإدارة: تفتح فقط من صفحة الإدارة السرّية ---------- */
+/* ---------- لوحة الإدارة (تظهر فقط عند فتح الرابط بـ ?admin=1) ---------- */
 let adminKey = null; // كلمة المرور تبقى في الذاكرة فقط، ولا تُحفظ في المتصفح
-const ADMIN_PAGE = 'admin-7k2x.html'; // اسم صفحة الإدارة (غيّره إذا بدك)
-const VAPID_PUBLIC_KEY = 'BJGHZvRqTCwJd-DwnvLLGAUmc30kFZzt1_sJH5XJwj-OUq6ZOi4E_8UVrLFz1nhjmOYxJr75aUXs0QHMJclpXKU'; // المفتاح العام للإشعارات (لا يُخفى، وهو آمن)
-
-function urlB64ToUint8Array(b64) {
-  const pad = '='.repeat((4 - (b64.length % 4)) % 4);
-  const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
-}
-
-// يفعّل الإشعارات على جهاز الإدارة ويحفظ الجهاز في قاعدة البيانات
-async function enablePush() {
-  if (!adminKey) return toast('سجّل دخول الإدارة أولاً');
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('المتصفح ما يدعم الإشعارات');
-  const perm = await Notification.requestPermission();
-  if (perm !== 'granted') return toast('لازم تسمح بالإشعارات من المتصفح');
-  const reg = await navigator.serviceWorker.ready;
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(VAPID_PUBLIC_KEY) });
-  }
-  const j = sub.toJSON();
-  const { error } = await sb.rpc('admin_save_push', { p_key: adminKey, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
-  if (error) return toast('تعذّر الحفظ: ' + error.message, 5000);
-  toast('تم تفعيل الإشعارات على هذا الجهاز ✅');
-}
 
 function initAdmin() {
-  if (!location.pathname.endsWith('/' + ADMIN_PAGE)) return;
-  document.body.classList.add('admin-page');
+  if (new URLSearchParams(location.search).get('admin') !== '1') return;
   $('#adminBtn').hidden = false;
-  setTimeout(() => openAdmin(), 300);
   $('#adminBtn').addEventListener('click', openAdmin);
   $('#adminPendingOnly').addEventListener('change', loadAdminList);
-  $('#pushEnable').addEventListener('click', enablePush);
   $('#adminList').addEventListener('click', adminAction);
   $('#adminLoginForm').addEventListener('submit', onAdminLogin);
   $('#quizForm').addEventListener('submit', onQuizSave);

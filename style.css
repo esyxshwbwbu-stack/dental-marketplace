@@ -2072,13 +2072,3 @@ a.btn-sm {
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-
-/* صفحة الإدارة: تعرض لوحة الإدارة فقط بدون واجهة المتجر */
-.admin-page main,
-.admin-page footer,
-.admin-page #categoryChips,
-.admin-page #noticeBar,
-.admin-page #search,
-.admin-page .top-actions > :not(#adminBtn) {
-  display: none !important;
-}
