@@ -368,6 +368,17 @@
     </div>
   </div>
 
+  <!-- قائمة الفيديوهات -->
+  <div id="videosModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="videosTitle">
+      <div class="sheet-head">
+        <h2 id="videosTitle">🎬 الفيديوهات</h2>
+        <button class="icon-btn" data-close="videosModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="videosBody" class="books-body"></div>
+    </div>
+  </div>
+
   <!-- التدريب نفسه: الاسم ثم الأسئلة ثم النتيجة -->
   <div id="quizModal" class="modal" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
@@ -482,7 +493,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=53" defer></script>
+  <script src="app.js?v=54" defer></script>
   <!-- إشعار الصلاة على النبي ﷺ: يظهر بعد 60 ثانية مرة واحدة في الجلسة -->
   <div id="salatToast" class="salat-toast" role="status" aria-live="polite" hidden>
     <span class="salat-text">صلّوا على من بكى شوقاً لرؤيتنا ﷺ</span>

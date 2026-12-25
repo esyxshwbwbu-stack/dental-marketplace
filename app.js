@@ -495,15 +495,16 @@ function syncDetailFav() {
 }
 
 function renderChips() {
-  // "كتب وملازم" تصبح زر "الملفات" في أول الصف، ويفتح قائمة المواد بدل الفلترة
-  const cats = [['all', 'الكل'], ...CATEGORIES.filter((c) => c !== 'كتب وملازم').map((c) => [c, c]), ['fav', '♥ المفضلة']];
+  // الترتيب: مواد أسنان، الملفات، الفيديوهات، التدريبات، ثم باقي الفئات (بدون زر "الكل")
   const chip = ([v, label]) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="${state.category === v}">${esc(label)}</button>`;
-  const filesChip = '<button class="chip" data-files="1">📁 الملفات</button>';
-  const quizChip = '<button class="chip" data-quiz="1">📝 تدريبات</button>';
-  // زر الملفات ثم زر التدريبات يأتيان مباشرة بعد "أدوات معمل"
-  const specialChips = filesChip + quizChip;
-  const html = cats.map((c) => chip(c) + (c[0] === 'أدوات معمل' ? specialChips : '')).join('');
-  $('#categoryChips').innerHTML = cats.some((c) => c[0] === 'أدوات معمل') ? html : specialChips + html;
+  const others = CATEGORIES.filter((c) => c !== 'كتب وملازم' && c !== 'أدوات معمل').map((c) => [c, c]);
+  const html = chip(['أدوات معمل', 'أدوات المعمل'])
+    + '<button class="chip" data-files="1">📁 الملفات</button>'
+    + '<button class="chip" data-videos="1">🎬 فيديوهات</button>'
+    + '<button class="chip" data-quiz="1">📝 تدريبات</button>'
+    + others.map(chip).join('')
+    + chip(['fav', '♥ المفضلة']);
+  $('#categoryChips').innerHTML = html;
 }
 
 function cardHTML(it) {
@@ -1794,8 +1795,20 @@ let attemptsCurrent = null;    // { quiz, rows } لنتائج التدريب ا�
 const QUIZ_LABELS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
 const QUIZ_LATIN = { A: 'أ', B: 'ب', C: 'ج', D: 'د', E: 'هـ', F: 'و' };
 
+// روابط الفيديوهات: كل فيديو { title, subject, url }
+const VIDEO_LINKS = [];
+
+function openVideos() {
+  const body = $('#videosBody');
+  body.innerHTML = VIDEO_LINKS.length
+    ? VIDEO_LINKS.map((v) => `<a class="book-subject" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}<span>${esc(v.subject || '')}</span></a>`).join('')
+    : '<p class="book-empty">الفيديوهات قريباً.</p>';
+  openModal('videosModal');
+}
+
 function initQuiz() {
   $('#categoryChips').addEventListener('click', (e) => {
+    if (e.target.closest('[data-videos]')) return openVideos();
     if (!e.target.closest('[data-quiz]')) return;
     openQuizList();
   });
