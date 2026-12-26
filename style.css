@@ -2146,3 +2146,30 @@ a.btn-sm {
   max-width: 420px;
   width: 100%;
 }
+
+
+/* ---------- خانة التدريبات: خط رسمي أصغر ليظهر أكثر من سؤال ---------- */
+#quizBody,
+#quizBody * {
+  font-family: "Times New Roman", Tinos, "Noto Naskh Arabic", serif;
+}
+#quizBody.quiz-body { gap: 10px; padding: 12px 14px 18px; }
+#quizBody .quiz-question {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
+  margin: 4px 0;
+}
+#quizBody .quiz-choices { gap: 6px; }
+#quizBody .quiz-choice {
+  padding: 8px 12px;
+  font-size: 15px;
+  border-radius: 10px;
+}
+#quizBody .quiz-q-block + .quiz-q-block {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+#quizBody .quiz-progress { font-size: 13px; }
+#quizBody .quiz-nav { margin-top: 6px; }
+#quizBody .quiz-nav .btn-primary { padding: 10px; font-size: 15px; }
