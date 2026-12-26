@@ -1796,13 +1796,16 @@ const QUIZ_LABELS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
 const QUIZ_LATIN = { A: 'أ', B: 'ب', C: 'ج', D: 'د', E: 'هـ', F: 'و' };
 
 // روابط الفيديوهات: كل فيديو { title, subject, url }
-const VIDEO_LINKS = [];
+const VIDEO_LINKS = [
+  { title: 'ترايجمنال نيرف بارت 1', subject: '', url: 'https://drive.google.com/file/d/1hzawBqmFBqRkKXqY4LAU9f_EXpPVY7YN/view?usp=sharing' },
+];
 
 function openVideos() {
   const body = $('#videosBody');
-  body.innerHTML = VIDEO_LINKS.length
+  const header = '<h3 class="admin-sub">شروحات الدكتور أمير الجاروشة</h3>';
+  body.innerHTML = header + (VIDEO_LINKS.length
     ? VIDEO_LINKS.map((v) => `<a class="book-subject" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}<span>${esc(v.subject || '')}</span></a>`).join('')
-    : '<p class="book-empty">الفيديوهات قريباً.</p>';
+    : '<p class="book-empty">الفيديوهات قريباً.</p>');
   openModal('videosModal');
 }
 
