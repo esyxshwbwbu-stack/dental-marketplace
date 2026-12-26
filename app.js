@@ -499,8 +499,8 @@ function renderChips() {
   const chip = ([v, label]) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="${state.category === v}">${esc(label)}</button>`;
   const others = CATEGORIES.filter((c) => c !== 'كتب وملازم' && c !== 'أدوات معمل').map((c) => [c, c]);
   const html = chip(['أدوات معمل', 'أدوات المعمل'])
-    + '<button class="chip" data-files="1">📁 الملفات</button>'
-    + '<button class="chip" data-videos="1">🎬 فيديوهات</button>'
+    + chip(['files', '📁 الملفات'])
+    + chip(['videos', '🎬 فيديوهات'])
     + '<button class="chip" data-quiz="1">📝 تدريبات</button>'
     + others.map(chip).join('')
     + chip(['fav', '♥ المفضلة']);
@@ -542,16 +542,77 @@ function cardHTML(it) {
 }
 
 function renderGrid() {
-  $('#grid').innerHTML = state.items.map(cardHTML).join('');
-  $('#resultsInfo').textContent = state.total ? `${state.total} إعلان` : '';
+  const media = isMediaMode();
+  const filters = document.querySelector('.filters');
+  if (filters) filters.hidden = media;
+  $('#grid').innerHTML = media
+    ? state.items.map(mediaCardHTML).join('')
+    : state.items.map(cardHTML).join('');
+  $('#resultsInfo').textContent = media
+    ? (state.category === 'videos'
+      ? `شروحات الدكتور أمير الجاروشة · ${state.total} فيديو`
+      : (state.total ? `${state.total} ملف` : ''))
+    : (state.total ? `${state.total} إعلان` : '');
   $('#emptyState').hidden = state.items.length > 0 || state.loading;
   const more = $('#loadMore');
   more.hidden = state.items.length >= state.total;
   more.disabled = false;
 }
 
+function isMediaMode() {
+  return state.category === 'files' || state.category === 'videos';
+}
+
+// يستخرج معرّف ملف درايف من الرابط
+function driveId(url) {
+  const m = /\/d\/([A-Za-z0-9_-]+)/.exec(url || '');
+  return m ? m[1] : '';
+}
+
+// قائمة الملفات بشكل مسطح: كل ملف مع المادة وقسمه (شباتر أو ملخصات)
+function allFileItems() {
+  const out = [];
+  BOOK_SUBJECTS.forEach((s) => {
+    (s.files || []).forEach((f) => out.push({ title: f.title, url: f.url, badge: s.name + ' · الشباتر' }));
+    (s.summaries || []).forEach((f) => out.push({ title: f.title, url: f.url, badge: s.name + ' · الملخصات' }));
+  });
+  return out;
+}
+
+function mediaItems() {
+  const base = state.category === 'videos'
+    ? VIDEO_LINKS.map((v) => ({ title: v.title, url: v.url, badge: v.subject || '' }))
+    : allFileItems();
+  const term = state.search.trim().toLowerCase();
+  return term ? base.filter((x) => x.title.toLowerCase().includes(term)) : base;
+}
+
+function mediaCardHTML(it) {
+  const id = driveId(it.url);
+  const img = id
+    ? `<img src="https://drive.google.com/thumbnail?id=${esc(id)}&sz=w640" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><div class="ph" hidden aria-hidden="true">${state.category === 'videos' ? '🎬' : '📄'}</div>`
+    : `<div class="ph" aria-hidden="true">${state.category === 'videos' ? '🎬' : '📄'}</div>`;
+  return `
+    <a class="media-card" href="${esc(it.url)}" target="_blank" rel="noopener">
+      <div class="media-thumb">${img}</div>
+      <div class="media-body">
+        <h3 class="title">${esc(it.title)}</h3>
+        ${it.badge ? `<span class="badge soft">${esc(it.badge)}</span>` : ''}
+      </div>
+    </a>`;
+}
+
 async function loadPage() {
   const reqId = ++state.reqId;
+  if (isMediaMode()) {
+    // الفيديوهات والملفات قائمة ثابتة من الكود، لا تحتاج قاعدة البيانات
+    state.loading = false;
+    $('#loader').hidden = true;
+    state.items = mediaItems();
+    state.total = state.items.length;
+    renderGrid();
+    return;
+  }
   state.loading = true;
   $('#loader').hidden = false;
   $('#loadMore').disabled = true;
@@ -1818,7 +1879,6 @@ function openVideos() {
 
 function initQuiz() {
   $('#categoryChips').addEventListener('click', (e) => {
-    if (e.target.closest('[data-videos]')) return openVideos();
     if (!e.target.closest('[data-quiz]')) return;
     openQuizList();
   });
