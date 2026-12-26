@@ -541,13 +541,31 @@ function cardHTML(it) {
     </article>`;
 }
 
+// صفحة الملفات مقسّمة: لكل مادة قسم الشباتر وقسم الملخصات
+function filesGroupsHTML() {
+  const term = state.search.trim().toLowerCase();
+  const keep = (f) => !term || f.title.toLowerCase().includes(term);
+  let html = '';
+  BOOK_SUBJECTS.forEach((s) => {
+    const ch = (s.files || []).filter(keep);
+    const su = (s.summaries || []).filter(keep);
+    if (!ch.length && !su.length) return;
+    html += `<h3 class="media-group">${esc(s.name)}</h3>`;
+    if (ch.length) html += '<h4 class="media-sub">الشباتر</h4>' + ch.map((f) => mediaCardHTML({ title: f.title, url: f.url })).join('');
+    if (su.length) html += '<h4 class="media-sub">الملخصات</h4>' + su.map((f) => mediaCardHTML({ title: f.title, url: f.url })).join('');
+  });
+  return html;
+}
+
 function renderGrid() {
   const media = isMediaMode();
   const filters = document.querySelector('.filters');
   if (filters) filters.hidden = media;
-  $('#grid').innerHTML = media
-    ? state.items.map(mediaCardHTML).join('')
-    : state.items.map(cardHTML).join('');
+  $('#grid').innerHTML = state.category === 'files'
+    ? filesGroupsHTML()
+    : media
+      ? state.items.map(mediaCardHTML).join('')
+      : state.items.map(cardHTML).join('');
   $('#resultsInfo').textContent = media
     ? (state.category === 'videos'
       ? `شروحات الدكتور أمير الجاروشة · ${state.total} فيديو`

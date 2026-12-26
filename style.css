@@ -2119,3 +2119,12 @@ a.btn-sm {
 }
 
 .media-body .title { margin: 0; font-size: 15px; }
+
+.media-group,
+.media-sub {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+}
+
+.media-group { font-size: 17px; }
+.media-sub { font-size: 14px; color: var(--muted); }
