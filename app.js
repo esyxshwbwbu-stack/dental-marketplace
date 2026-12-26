@@ -1803,6 +1803,8 @@ const VIDEO_LINKS = [
   { title: 'Parotid Gland & facial nerve', subject: '', url: 'https://drive.google.com/file/d/1rtsE_HOuxgqqUIRewkX7BiHgw_3xQ6iK/view?usp=sharing' },
   { title: 'hyoid bone', subject: '', url: 'https://drive.google.com/file/d/1kHhgkkylICwRR0UPGTLl3ncUpBOs9TdD/view?usp=sharing' },
   { title: 'Temporal fossa & infratemporal fossa', subject: '', url: 'https://drive.google.com/file/d/1UwcmBu8vcP8qyS1x4AsfDm1XxVB6KMLB/view?usp=sharing' },
+  { title: 'pterion of skull', subject: '', url: 'https://drive.google.com/file/d/1AyYdGrKyWin9xxASm54wyh7uhTZ_JEbS/view?usp=sharing' },
+  { title: 'Bregma of skull', subject: '', url: 'https://drive.google.com/file/d/1QES0ijxzJvk4p6QTdUfnoDD8-sOA9ot9/view?usp=sharing' },
 ];
 
 function openVideos() {
