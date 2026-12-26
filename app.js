@@ -572,13 +572,31 @@ function filesGroupsHTML() {
   return html;
 }
 
+// حالة صفحة الفيديوهات: الفيديو المفتوح (فهرسه)
+const videoUI = { open: null };
+
+// صفحة الفيديوهات: كل عنوان زر، عند الضغط عليه تظهر واجهة الفيديو ومنها يُفتح
+function videosListHTML() {
+  const term = state.search.trim().toLowerCase();
+  let html = '';
+  VIDEO_LINKS.forEach((v, i) => {
+    if (term && !v.title.toLowerCase().includes(term)) return;
+    const isOpen = videoUI.open === i;
+    html += `<button type="button" class="book-subject media-group-btn" data-vopen="${i}" aria-expanded="${isOpen}">${esc(v.title)}<span>${isOpen ? '▴' : '▾'}</span></button>`;
+    if (isOpen) html += `<div class="media-open">${mediaCardHTML({ title: v.title, url: v.url, badge: v.subject || '' })}</div>`;
+  });
+  return html;
+}
+
 function renderGrid() {
   const media = isMediaMode();
   const filters = document.querySelector('.filters');
   if (filters) filters.hidden = media;
   $('#grid').innerHTML = state.category === 'files'
     ? filesGroupsHTML()
-    : media
+    : state.category === 'videos'
+      ? videosListHTML()
+      : media
       ? state.items.map(mediaCardHTML).join('')
       : state.items.map(cardHTML).join('');
   $('#resultsInfo').textContent = media
@@ -1726,6 +1744,7 @@ function init() {
     state.category = btn.dataset.cat;
     filesUI.open = null;
     filesUI.sec = null;
+    videoUI.open = null;
     renderChips();
     reload();
   });
@@ -1753,6 +1772,13 @@ function init() {
 
   // البطاقات وزر المشاركة الصغير
   $('#grid').addEventListener('click', (e) => {
+    const vopen = e.target.closest('[data-vopen]');
+    if (vopen) {
+      const i = Number(vopen.dataset.vopen);
+      videoUI.open = videoUI.open === i ? null : i;
+      renderGrid();
+      return;
+    }
     const fsubj = e.target.closest('[data-fsubj]');
     if (fsubj) {
       const i = Number(fsubj.dataset.fsubj);
