@@ -541,18 +541,33 @@ function cardHTML(it) {
     </article>`;
 }
 
-// صفحة الملفات مقسّمة: لكل مادة قسم الشباتر وقسم الملخصات
+// حالة صفحة الملفات: المادة المفتوحة (فهرسها) والقسم المختار فيها
+const filesUI = { open: null, sec: null };
+
+// صفحة الملفات: كل مادة زر بسهم، عند فتحها يظهر اختيار (شباتر / ملخصات)، وعند الاختيار تظهر ملفاته
 function filesGroupsHTML() {
   const term = state.search.trim().toLowerCase();
   const keep = (f) => !term || f.title.toLowerCase().includes(term);
   let html = '';
-  BOOK_SUBJECTS.forEach((s) => {
+  BOOK_SUBJECTS.forEach((s, i) => {
     const ch = (s.files || []).filter(keep);
     const su = (s.summaries || []).filter(keep);
-    if (!ch.length && !su.length) return;
-    html += `<h3 class="media-group">${esc(s.name)}</h3>`;
-    if (ch.length) html += '<h4 class="media-sub">الشباتر</h4>' + ch.map((f) => mediaCardHTML({ title: f.title, url: f.url })).join('');
-    if (su.length) html += '<h4 class="media-sub">الملخصات</h4>' + su.map((f) => mediaCardHTML({ title: f.title, url: f.url })).join('');
+    if (term) {
+      // أثناء البحث: تظهر الملفات المطابقة مباشرة
+      if (!ch.length && !su.length) return;
+      html += `<h3 class="media-group-title">${esc(s.name)}</h3>`;
+      html += [...ch, ...su].map((f) => mediaCardHTML({ title: f.title, url: f.url })).join('');
+      return;
+    }
+    const isOpen = filesUI.open === i;
+    html += `<button type="button" class="book-subject media-group-btn" data-fsubj="${i}" aria-expanded="${isOpen}">${esc(s.name)}<span>${isOpen ? '▴' : '▾'}</span></button>`;
+    if (!isOpen) return;
+    html += `<div class="media-secs">
+      <button type="button" class="chip" data-fsec="chapters" aria-pressed="${filesUI.sec === 'chapters'}">الشباتر (${(s.files || []).length})</button>
+      <button type="button" class="chip" data-fsec="summaries" aria-pressed="${filesUI.sec === 'summaries'}">الملخصات (${(s.summaries || []).length})</button>
+    </div>`;
+    if (filesUI.sec === 'chapters') html += ch.map((f) => mediaCardHTML({ title: f.title, url: f.url })).join('');
+    if (filesUI.sec === 'summaries') html += su.map((f) => mediaCardHTML({ title: f.title, url: f.url })).join('');
   });
   return html;
 }
@@ -1709,6 +1724,8 @@ function init() {
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     state.category = btn.dataset.cat;
+    filesUI.open = null;
+    filesUI.sec = null;
     renderChips();
     reload();
   });
@@ -1736,6 +1753,20 @@ function init() {
 
   // البطاقات وزر المشاركة الصغير
   $('#grid').addEventListener('click', (e) => {
+    const fsubj = e.target.closest('[data-fsubj]');
+    if (fsubj) {
+      const i = Number(fsubj.dataset.fsubj);
+      filesUI.open = filesUI.open === i ? null : i;
+      filesUI.sec = null;
+      renderGrid();
+      return;
+    }
+    const fsec = e.target.closest('[data-fsec]');
+    if (fsec) {
+      filesUI.sec = fsec.dataset.fsec;
+      renderGrid();
+      return;
+    }
     const likeBtn = e.target.closest('[data-like]');
     if (likeBtn) {
       e.stopPropagation();
