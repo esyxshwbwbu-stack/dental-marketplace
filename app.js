@@ -1801,6 +1801,7 @@ const VIDEO_LINKS = [
   { title: 'Trigeminal nerve (Part 2)', subject: '', url: 'https://drive.google.com/file/d/129G7gUPfL2nuqIOE7qtnx4UgMeBHCAMB/view?usp=sharing' },
   { title: 'Trigeminal nerve (Part 3)', subject: '', url: 'https://drive.google.com/file/d/1tP1BA5uckM0jemz84zYbINwi9QndXjXn/view?usp=sharing' },
   { title: 'Parotid Gland & facial nerve', subject: '', url: 'https://drive.google.com/file/d/1rtsE_HOuxgqqUIRewkX7BiHgw_3xQ6iK/view?usp=sharing' },
+  { title: 'hyoid bone', subject: '', url: 'https://drive.google.com/file/d/1kHhgkkylICwRR0UPGTLl3ncUpBOs9TdD/view?usp=sharing' },
 ];
 
 function openVideos() {
