@@ -297,6 +297,10 @@ const BOOK_SUBJECTS = [
       { title: 'الشابتر الثاني', url: 'https://drive.google.com/file/d/170vMc6guJ54fxZ5FFPfxmVolIlld_NG9/view' },
       { title: 'الشابتر الثالث', url: 'https://drive.google.com/file/d/1TMosIwnYxpA_J1W15ky0kXCYHgZ9IKV6/view' },
       { title: 'الشابتر الرابع', url: 'https://drive.google.com/file/d/1rb8v2IQjYeDnmomQqkS_P8uOtUgP1Aw7/view' },
+      { title: 'الشابتر الخامس', url: 'https://drive.google.com/file/d/1qIxZX62E7WWIBX8QYJJ8b27VRFsecyNM/view' },
+      { title: 'الشابتر السادس', url: 'https://drive.google.com/file/d/17syqsw7Nq5JFZDkSuoVT16VgP39jMTLJ/view' },
+      { title: 'الشابتر السابع', url: 'https://drive.google.com/file/d/13_UR1vCF_7PWMQO1sE31rHzAVgDNcGuT/view' },
+      { title: 'الشابتر الثامن', url: 'https://drive.google.com/file/d/1BYT6HLuET4Jy0tMaj671FaGH3-06IFiv/view' },
     ],
     summaries: [
       { title: 'ملخص الشابتر الأول', url: 'https://drive.google.com/file/d/1fb7t8AhK1544d4HMgpVTWnDgJSS06lsr/view' },
