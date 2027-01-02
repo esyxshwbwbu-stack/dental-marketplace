@@ -2173,3 +2173,15 @@ a.btn-sm {
 #quizBody .quiz-progress { font-size: 13px; }
 #quizBody .quiz-nav { margin-top: 6px; }
 #quizBody .quiz-nav .btn-primary { padding: 10px; font-size: 15px; }
+
+/* صورة مع السؤال في التدريب */
+.quiz-img {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  margin: 6px auto 10px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}

@@ -2116,6 +2116,11 @@ function quizPageReady() {
   return true;
 }
 
+// الصورة: رابط كامل، أو اسم ملف داخل مجلد quiz-images في المستودع
+function quizImageSrc(value) {
+  return /^https?:\/\//.test(value) ? value : 'quiz-images/' + value.replace(/^\/+/, '');
+}
+
 function renderQuizQuestion() {
   const { quiz, index, answers } = quizRun;
   const total = quiz.questions.length;
@@ -2132,6 +2137,7 @@ function renderQuizQuestion() {
       <div class="quiz-q-block">
         <p class="quiz-progress">السؤال ${i + 1} من ${total}</p>
         <p class="quiz-question">${esc(q.question)}</p>
+        ${q.image_url ? `<img class="quiz-img" src="${esc(quizImageSrc(q.image_url))}" alt="" loading="lazy" />` : ''}
         <div class="quiz-choices">
           ${q.choices.map((c, j) => `<button type="button" class="quiz-choice${selected === j ? ' selected' : ''}" data-q="${i}" data-choice="${j}">${esc(c)}</button>`).join('')}
         </div>
@@ -2349,10 +2355,12 @@ function parseQuizQuestions(text) {
     let question = '';
     let correctLabel = null;
     let explanation = '';
+    let image = '';
     const choices = [];
     for (const raw of block.split('\n').map((l) => l.trim()).filter(Boolean)) {
       let m;
       if ((m = raw.match(/^السؤال\s*[:：]\s*(.+)$/))) question = m[1].trim();
+      else if ((m = raw.match(/^صورة\s*[:：]\s*(.+)$/))) image = m[1].trim();
       else if ((m = raw.match(/^(أ|ب|ج|د|هـ|و|A|B|C|D|E|F)\s*[\)\.]\s*(.+)$/))) choices.push({ label: normLabel(m[1]), text: m[2].trim() });
       else if ((m = raw.match(/^الصحيح\s*[:：]\s*(\S+)/))) correctLabel = normLabel(m[1]);
       else if ((m = raw.match(/^الشرح\s*[:：]\s*(.+)$/))) explanation = m[1].trim();
@@ -2365,13 +2373,14 @@ function parseQuizQuestions(text) {
     if (new Set(choices.map((c) => c.label)).size !== choices.length) fail('تكرار في حروف الخيارات');
     const correct_index = choices.findIndex((c) => c.label === correctLabel);
     if (correct_index < 0) fail('حدّد الإجابة الصحيحة بسطر "الصحيح: ..."');
-    return { question, choices: choices.map((c) => c.text), correct_index, explanation: explanation || null };
+    return { question, choices: choices.map((c) => c.text), correct_index, explanation: explanation || null, image_url: image || null };
   });
 }
 
 function quizToText(questions) {
   return questions.map((q) => [
     `السؤال: ${q.question}`,
+    q.image_url ? `صورة: ${q.image_url}` : null,
     ...q.choices.map((c, i) => `${QUIZ_LABELS[i]}) ${c}`),
     `الصحيح: ${QUIZ_LABELS[q.correct_index]}`,
     q.explanation ? `الشرح: ${q.explanation}` : null,
@@ -2500,7 +2509,7 @@ function openQuizPreview(quiz) {
       description: quiz.description,
       timer_minutes: quiz.timer_minutes,
       per_page: quiz.per_page,
-      questions: quiz.questions.map((q) => ({ question: q.question, choices: q.choices })),
+      questions: quiz.questions.map((q) => ({ question: q.question, choices: q.choices, image_url: q.image_url })),
     },
     key: quiz.questions,
     index: 0,
